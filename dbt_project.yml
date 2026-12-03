@@ -24,5 +24,7 @@ models:
     bronze:
       # ADR 0004 : bronze reconstruit à chaque exécution à partir des fichiers du stage.
       +materialized: table
-    silver: {}
+    silver:
+      # ADR 0007 : silver en tables, recalculé à chaque exécution.
+      +materialized: table
     gold: {}
