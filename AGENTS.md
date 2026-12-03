@@ -41,7 +41,7 @@
 | Pas de commit ni push sur `main`, pas de push forcé, pas de `--no-verify` | Machine | `guard.py` (PreToolUse) |
 | Identifiants, `trainer/`, cible ≠ dev, `--full-refresh`, drop/truncate/delete, build complet | Machine | `guard.py` + `permissions.deny` |
 | Pas de merge sans verdict du relecteur | Machine | `guard.py` vérifie le commentaire de verdict sur la PR |
-| Relecteur en lecture seule | Machine | outils de l'agent + liste blanche `guard.py --reviewer` |
+| Relecteur en lecture seule | Machine | outils de l'agent + liste blanche `guard.py --reviewer` (exécutable ancré, contournements testés) |
 | Contenu de chaque couche (bronze texte, typage en silver, gold = contrat) | Jugement | `.claude/rules/models.md`, relecteur |
 | Nommage des modèles par couche | Jugement | `.claude/rules/models.md`, relecteur |
 | CTE par étape, règle métier commentée | Jugement | `.claude/rules/models.md`, relecteur |
@@ -56,5 +56,6 @@
 - **2026-12-03** : une liste de fichiers coupée par `head -40` m'a fait affirmer à tort que `data/landing/reference/` était incomplet (21 fichiers en réalité). → Ne jamais conclure à l'absence d'un fichier sur une sortie tronquée : compter d'abord (`ls <dossier> | wc -l`). Étape ajoutée au skill `explore-source`.
 - **2026-12-03** : `guard.py` refusait un simple `git add .githooks` dont le message de commit contenait `<adresse>` : il prenait le `>` pour une redirection. → Le contrôle ne vise plus que les écritures dirigées vers le harnais ; cas ajoutés à `tests/harness/test_guard.py`. Relancer ce script après toute modification de `guard.py`.
 - **2026-12-03** : `guard.py` refusait `git push … && gh pr create --base main` : il lisait `main` dans toute la commande chaînée. → Les règles git s'appliquent désormais segment par segment ; cas ajouté aux tests.
+- **2026-12-03** : le relecteur (PR #6) a montré que sa propre liste blanche se contournait : `touch x gh issue view 5` passait, car l'exécutable n'était pas ancré, et `git branch -D` ou `git diff --output=` écrivaient. → Exécutable ancré en tête, `git branch` limité à la lecture, `--output`, `-o` et `--inline` refusés, et seul le **dernier** verdict posté compte pour le merge. 21 cas ajoutés aux tests. Toute liste blanche se teste aussi sur ses contournements, pas seulement sur ses cas permis.
 - **2026-12-03** : `guard.py` refuse toute commande qui *mentionne* un chemin sensible, même dans un message de commit ou un motif `grep`. C'est voulu. → Reformuler le texte (« dossier du formateur »), ne pas chercher à contourner.
 - **2026-12-03** : `gh` est installé mais absent du PATH de la session VS Code. → Toujours appeler `gh` par son chemin complet (tableau Commandes).
