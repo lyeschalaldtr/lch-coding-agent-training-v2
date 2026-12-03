@@ -1,6 +1,6 @@
 # 0007 — Matérialiser le silver en tables
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #8
 

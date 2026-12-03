@@ -1,6 +1,6 @@
 # 0006 — Garder les lignes de vente strictement identiques
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #8 (vaut aussi pour #9)
 
