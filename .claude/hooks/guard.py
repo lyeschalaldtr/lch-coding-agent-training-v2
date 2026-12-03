@@ -3,9 +3,12 @@
 Entrée : le JSON de Claude Code sur stdin. Sortie : code 2 + raison sur stderr = action refusée,
 la raison est renvoyée à l'agent. Code 0 = action autorisée.
 """
+import glob
+import itertools
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -52,6 +55,35 @@ def check_paths(texts) -> None:
                 deny(f"accès refusé ({why}) : {text}")
 
 
+GLOB_CHARS = re.compile(r"[*?\[]")
+
+
+def expand_globs(patterns, base: Path):
+    """Étend les jokers comme le ferait le shell (`~/.d?t/*`, `tr?iner/`), pour comparer les VRAIS chemins visés."""
+    found = []
+    for pat in patterns:
+        pat = pat.split("=", 1)[-1] if pat.startswith("-") else pat
+        if not GLOB_CHARS.search(pat):
+            continue
+        full = os.path.expanduser(pat)
+        if not os.path.isabs(full):
+            full = str(base / full)
+        found += [full] + list(itertools.islice(glob.iglob(full, recursive=True), 500))
+    return found
+
+
+def check_globbed_paths(tokens, base: Path = PROJ) -> None:
+    for p in expand_globs(tokens, base):
+        check_paths([p])
+
+
+def tokens_of(c: str):
+    try:
+        return shlex.split(c, posix=True)
+    except ValueError:
+        return c.split()
+
+
 def current_branch() -> str:
     try:
         return subprocess.run(
@@ -92,7 +124,7 @@ def check_pr_merge(c: str) -> None:
     if not m:
         return
     # Numéro de PR où qu'il soit parmi les arguments (`gh pr merge --squash 6`).
-    num = re.search(r"(?:^|\s)#?(\d+)(?=\s|$)", m.group(2))
+    num = re.search(r"(?:^|\s)#?(\d+)(?=\s|$)", m.group(2)) or re.search(r"/pull/(\d+)", m.group(2))
     args = ["pr", "view"] + ([num.group(1)] if num else []) + ["--json", "comments"]
     try:
         r = subprocess.run([GH] + args, cwd=PROJ, capture_output=True, encoding="utf-8", timeout=30)
@@ -141,31 +173,54 @@ def check_dbt(c: str) -> None:
             )
 
 
-def check_reviewer(c: str) -> None:
-    """Liste blanche du relecteur (défi 7) : il lit, il ne modifie rien."""
-    # L'exécutable est ANCRÉ en tête de commande : soit son nom seul, soit un chemin sans espace,
-    # soit un chemin entre guillemets. `touch x gh issue view 5` ne passe donc pas.
-    def exe(name: str) -> str:
-        return rf"^(?:\"[^\"]*[\\/]{name}(?:\.exe)?\"|(?:[^\s\"]*[\\/])?{name}(?:\.exe)?)\s+"
+REVIEWER_SUBCOMMANDS = {
+    "gh": {("issue", "view"), ("issue", "list"), ("pr", "view"), ("pr", "diff"), ("pr", "checks"), ("pr", "list"), ("project", "item-list")},
+    "git": {("log",), ("diff",), ("show",), ("status",), ("rev-parse",), ("ls-files",), ("branch",)},
+    "dbt": {("test",), ("compile",), ("ls",), ("list",), ("parse",), ("show",)},
+    "sqlfluff": {("lint",)},
+    "python": {("tests/harness/test_guard.py",)},
+}
+# Emplacements admis pour chaque exécutable : nom nu (PATH) ou chemin connu, jamais un exécutable posé ailleurs.
+REVIEWER_EXES = {
+    "gh": r"(gh|.*/github cli/gh\.exe)",
+    "git": r"git(\.exe)?",
+    "dbt": r"(dbt|(\./)?\.venv/scripts/dbt(\.exe)?)",
+    "sqlfluff": r"(sqlfluff|(\./)?\.venv/scripts/sqlfluff(\.exe)?)",
+    "python": r"((\./)?\.venv/scripts/python(\.exe)?)",
+}
+# Tout argument qui écrit un fichier, exécute du SQL libre ou un programme externe.
+# git accepte les options longues abrégées (`--outp=`) : tout `--o…` est refusé, sauf `--oneline` (git)
+# et `--owner` (gh, qui n'accepte pas d'abréviation) ;
+# un `-o` court peut être collé à d'autres lettres ou au nom du fichier (`-vo`, `-ozz.txt`).
+REVIEWER_BAD_ARG = re.compile(
+    r"(output|write|store-failures|inline|target-path|log-path|ext-diff|textconv|exec|^--o(?!neline$|wner(=|$))|^-[a-z]*o)", re.IGNORECASE
+)
+GIT_BRANCH_READ = {"--list", "-a", "-r", "-v", "-vv", "--show-current"}
 
-    allowed = [
-        exe("gh") + r"(issue\s+(view|list)|pr\s+(view|diff|checks|list)|project\s+item-list)\b",
-        r"^git\s+(log|diff|show|status|rev-parse|ls-files)\b",
-        r"^git\s+branch((\s+(--list|-a|-r|-v|-vv|--show-current|--contains|--merged|--no-merged))(\s+[\w./-]+)?)*\s*$",
-        exe("dbt") + r"(test|compile|ls|list|parse|show)\b",
-        exe("sqlfluff") + r"lint\b",
-        exe("python") + r"tests[\\/]harness[\\/]test_guard\.py\s*$",
-    ]
-    if re.search(r"(;|&&|\|\||`|\$\(|>|<|\n)", c):
-        deny("relecteur : enchaînements et redirections interdits.")
-    parts = [p.strip() for p in c.split("|")]
-    if not any(re.match(a, parts[0]) for a in allowed):
-        deny("relecteur en lecture seule : commande hors liste blanche.")
-    for p in parts[1:]:
-        if not re.match(r"(head|tail|grep|wc|sort|uniq)\b", p):
-            deny("relecteur : seuls head, tail, grep, wc, sort, uniq sont permis après un pipe.")
-    if re.search(r"(--output\b|\s-o\b|--store-failures|--inline)", c):
-        deny("relecteur : --output / -o / --store-failures / --inline écrivent ou exécutent du SQL libre.")
+
+def check_reviewer(c: str) -> None:
+    """Liste blanche du relecteur (défi 7) : une seule commande, analysée argument par argument."""
+    skeleton = re.sub(r"'[^']*'|\"[^\"]*\"", "Q", c)  # le contenu entre guillemets (ex. filtre --jq) n'est pas du shell
+    if re.search(r"(;|&|\||`|\$\(|>|<|\n)", skeleton):
+        deny("relecteur : une seule commande, sans pipe, enchaînement ni redirection (utilisez Grep / Read pour filtrer).")
+    toks = tokens_of(c)
+    if not toks:
+        deny("relecteur : commande vide.")
+    exe0 = toks[0].replace("\\", "/").lower()
+    name = next((n for n, pat in REVIEWER_EXES.items() if re.fullmatch(pat, exe0)), None)
+    if not name:
+        deny(f"relecteur en lecture seule : exécutable « {toks[0]} » hors liste blanche.")
+    args = [t.replace("\\", "/") for t in toks[1:]]
+    width = 2 if name == "gh" else 1
+    if tuple(args[:width]) not in REVIEWER_SUBCOMMANDS[name]:
+        deny(f"relecteur en lecture seule : « {name} {' '.join(args[:width])} » hors liste blanche.")
+    if name == "python" and len(args) != 1:
+        deny("relecteur : tests/harness/test_guard.py se lance sans argument.")
+    if name == "git" and args[0] == "branch" and not set(args[1:]) <= GIT_BRANCH_READ:
+        deny("relecteur : git branch seulement en lecture (--show-current, -a, -r, -v, -vv, --list), sans nom de branche.")
+    bad = [a for a in args if REVIEWER_BAD_ARG.search(a)]
+    if bad:
+        deny(f"relecteur : argument refusé (écriture de fichier ou exécution libre) : {bad[0]}")
 
 
 def main() -> None:
@@ -178,6 +233,7 @@ def main() -> None:
         c = ti.get("command", "")
         low = c.lower()
         check_paths([c])
+        check_globbed_paths(tokens_of(c), Path(data.get("cwd") or PROJ))
         if data.get("agent_type") == "reviewer" or "--reviewer" in sys.argv:
             check_reviewer(c)
         for pattern in DESTRUCTIVE_SQL:
@@ -191,6 +247,11 @@ def main() -> None:
     else:
         texts = [ti.get(k) for k in ("file_path", "path", "pattern", "notebook_path", "glob") if ti.get(k)]
         check_paths(texts)
+        # Glob / Grep : le motif est relatif au dossier `path` ; on étend les jokers pour voir les vrais fichiers visés.
+        base = Path(os.path.expanduser(ti.get("path") or str(PROJ)))
+        # (pour Grep, `pattern` est une regex de contenu, pas un chemin : on ne l'étend pas)
+        globs = [ti.get("glob"), ti.get("path")] + ([ti.get("pattern")] if tool == "Glob" else [])
+        check_globbed_paths([p for p in globs if p], base)
         if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit") and any("full-build.ok" in str(x) for x in texts):
             deny(".claude/full-build.ok est réservé à l'utilisateur.")
     sys.exit(0)

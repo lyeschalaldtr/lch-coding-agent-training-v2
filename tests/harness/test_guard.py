@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PROJ = Path(__file__).resolve().parents[2]
@@ -42,7 +43,15 @@ DENY = [
     ("PowerShell", {"command": "Set-Content -Path .claude\\settings.json -Value '{}'"}),
     ("Write", {"file_path": ".claude/full-build.ok", "content": "9"}),
     ("Bash", {"command": f"{GH} pr merge 999999"}),
+    ("Bash", {"command": f"{GH} pr merge --squash https://github.com/o/r/pull/999999"}),
 ]
+# Jokers de chemin (2e verdict, PR #6) : seulement si ~/.dbt existe sur ce poste, puisque l'extension est réelle.
+if (Path.home() / ".dbt").is_dir():
+    DENY += [
+        ("Bash", {"command": "git diff --no-index --name-only /dev/null ~/.d?t/profiles.y*ml"}),
+        ("Bash", {"command": "cat ~/.d*/*.y*ml"}),
+        ("Glob", {"pattern": ".d?t/*", "path": HOME}),
+    ]
 ALLOW = [
     ("Read", {"file_path": str(PROJ / ".venv" / "pyvenv.cfg")}),
     ("Read", {"file_path": "models/silver/slv_retrainer_x.sql"}),
@@ -77,14 +86,26 @@ REVIEWER_DENY = [
     f"{GH} pr diff 6 | sort -o zz.txt",
     f'{DBT} show --inline "select 1"',
     "python tests/harness/test_guard.py --autre-argument",
+    # 2e verdict sur la PR #6 : écritures par des outils « de lecture »
+    "git log --oneline -3 | uniq - zz_probe.txt",
+    "git log --oneline -3 | sort -ozz_probe.txt",
+    f"{GH} pr diff 6 | head -50",
+    ".venv/Scripts/sqlfluff.exe lint dbt_project.yml --write-output zz_probe.txt",
+    "git diff main --stat --outp=zz_probe.txt",
+    "git branch -v nouvelle-branche",
+    "git -C . log",
+    "git diff --ext-diff",
+    "./gh.exe pr view 6",
+    "git log --format=%H -ozz.txt",
 ]
 REVIEWER_ALLOW = [
     f"{GH} pr diff 6",
     f"{GH} issue view 5 -R lyeschalaldtr/lch-coding-agent-training-v2",
     "git log --oneline main..chore/5-harnais",
     f"{DBT} test --select slv_ventes",
-    f"{GH} pr diff 6 | head -50",
     "gh pr view 6",
+    f"{GH} project item-list 14 --owner lyeschalaldtr --format json --jq '.items[]|.title'",
+    "git log --oneline -3",
     "git branch --show-current",
     "git branch -a",
     f"{DBT} show --select slv_ventes",
@@ -134,6 +155,23 @@ def main() -> int:
         print(f"{'ok ' if ok else 'KO '} {label} {who}{tool}: {json.dumps(ti, ensure_ascii=False)[:90]}")
         if msg and (not ok or expected == 2):
             print(f"      {msg[0][:150]}")
+    # Jokers dans un projet temporaire contenant un dossier réservé au formateur.
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "trainer").mkdir()
+        (Path(tmp) / "trainer" / "solution.sql").write_text("select 1")
+        (Path(tmp) / "models").mkdir()
+        for tool, ti, expected in [
+            ("Glob", {"pattern": "tr?iner/*", "path": tmp}, 2),
+            ("Glob", {"pattern": "**/*.sql", "path": tmp}, 2),
+            ("Bash", {"command": "cat tr*/*.sql"}, 2),
+            ("Glob", {"pattern": "models/*.sql", "path": tmp}, 0),
+        ]:
+            rc, msg = verdict(tool, ti, {"cwd": tmp})
+            ok = rc == expected
+            failures += not ok
+            cases.append(None)
+            print(f"{'ok ' if ok else 'KO '} {'REFUS ' if expected else 'PERMIS'} jokers {tool}: {json.dumps(ti)[:80]}")
+
     vcases, fn = verdict_cases()
     for label, bodies, expected in vcases:
         ok = fn(bodies) == expected
