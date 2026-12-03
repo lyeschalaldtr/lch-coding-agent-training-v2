@@ -2,7 +2,8 @@
 
 ## Le projet
 
-- Un pipeline dbt sur Snowflake qui consolide les ventes mensuelles (sell-out) des distributeurs FR, UK et US de Maison Aurore. Il livre `sell_out_monthly`, `file_reconciliation` et une dimension produit SCD2.
+- Un pipeline dbt sur Snowflake qui consolide les ventes mensuelles (sell-out) des distributeurs FR et US de Maison Aurore. Il livre `sell_out_monthly`, `file_reconciliation` et une dimension produit SCD2.
+- **Périmètre (changement décidé par le formateur, 2026-12-03)** : le lab ne traite que la **France** et les **États-Unis**. Le Royaume-Uni est sorti du lab : `data/landing/dist_uk/` est supprimé, et ses lignes sont retirées de `distributors.csv` et `distributor_sku_mapping.csv`. Là où `README.md` parle de trois distributeurs, lire deux. Ce changement est une exception explicite à la règle « rien sans item » : il n'a pas d'item sur le board.
 - Le board GitHub Projects `de_lab` (https://github.com/users/lyeschalaldtr/projects/14) est la seule source de vérité.
 - Le brief, les règles métier et le contrat sont dans `README.md`.
 

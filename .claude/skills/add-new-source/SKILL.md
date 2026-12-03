@@ -5,7 +5,7 @@ description: Intégrer un nouveau distributeur (nouvelle source de sell-out) de 
 
 # Intégrer une nouvelle source
 
-> Version 1, écrite avec le harnais. **À compléter après l'intégration de la 3e source** (FR, UK, US), avec les étapes et les pièges réellement rencontrés.
+> Version 1, écrite avec le harnais. **À compléter après l'intégration des deux sources du lab** (FR, US), avec les étapes et les pièges réellement rencontrés.
 
 ## Étapes
 
