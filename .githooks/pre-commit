@@ -1,0 +1,2 @@
+#!/bin/sh
+exec ".venv/Scripts/python.exe" ".githooks/pre_commit.py"
