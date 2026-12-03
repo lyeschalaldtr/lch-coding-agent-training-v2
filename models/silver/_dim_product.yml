@@ -1,0 +1,128 @@
+version: 2
+
+unit_tests:
+  - name: ut_dim_product__deux_versions_sur_changement
+    description: "#11 - AUR-CASKGIN-70 en whisky de 2025-01 à 2025-09 puis gin dès 2025-10 : deux versions, whisky du 2025-01-01 au 2025-09-30, gin à partir du 2025-10-01 (fin ouverte)"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-01'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-02'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-03'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-04'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-05'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-06'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-07'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-08'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-11'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-12'}
+    expect:
+      rows:
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_from: '2025-01-01', valid_to: '2025-09-30', is_current: false}
+        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', valid_to: null, is_current: true}
+
+  # Exemples « demandé à la date » : le modèle renvoie toutes les versions ; le test vérifie les bornes
+  # qui placent la date dans la bonne version. Contrôle à date sur les vraies données :
+  # tests/functional/silver__dim_product_caskgin_a_date.sql.
+  - name: ut_dim_product__a_date_2025_09_15_whisky
+    description: "#11 - AUR-CASKGIN-70 demandé au 2025-09-15 : category = 'whisky' (seule la version whisky couvre cette date, elle finit le 2025-09-30)"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
+    expect:
+      rows:
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_from: '2025-09-01', valid_to: '2025-09-30'}
+        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', valid_to: null}
+
+  - name: ut_dim_product__a_date_2025_10_01_gin
+    description: "#11 - AUR-CASKGIN-70 demandé au 2025-10-01 : category = 'gin' (la version gin commence le 2025-10-01, la version whisky finit la veille)"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
+    expect:
+      rows:
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_to: '2025-09-30', is_current: false}
+        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', is_current: true}
+
+  - name: ut_dim_product__apparition_tardive
+    description: "#11 - AUR-GIN-75 absent jusqu'à l'instantané 2026-02 : une version, valide à partir du 2026-02-01"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-GIN-75', brand: 'Aurore', category: 'gin', bottle_ml: '750', abv: '40.0', launch_date: '2026-02-01', snapshot_month: '2026-02'}
+          - {sku: 'AUR-GIN-75', brand: 'Aurore', category: 'gin', bottle_ml: '750', abv: '40.0', launch_date: '2026-02-01', snapshot_month: '2026-03'}
+          - {sku: 'AUR-GIN-75', brand: 'Aurore', category: 'gin', bottle_ml: '750', abv: '40.0', launch_date: '2026-02-01', snapshot_month: '2026-04'}
+          - {sku: 'AUR-GIN-75', brand: 'Aurore', category: 'gin', bottle_ml: '750', abv: '40.0', launch_date: '2026-02-01', snapshot_month: '2026-05'}
+          - {sku: 'AUR-GIN-75', brand: 'Aurore', category: 'gin', bottle_ml: '750', abv: '40.0', launch_date: '2026-02-01', snapshot_month: '2026-06'}
+    expect:
+      rows:
+        - {sku: 'AUR-GIN-75', bottle_ml: 750, valid_from: '2026-02-01', valid_to: null, is_current: true}
+
+  - name: ut_dim_product__produit_inchange
+    description: "#11 - AUR-GIN-70 identique dans les 18 instantanés : une seule version, valide à partir du 2025-01-01"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-01'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-02'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-03'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-04'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-05'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-06'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-07'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-08'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-10'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-11'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2025-12'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2026-01'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2026-02'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2026-03'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2026-04'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2026-05'}
+          - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '40.0', launch_date: '2019-03-01', snapshot_month: '2026-06'}
+    expect:
+      rows:
+        - {sku: 'AUR-GIN-70', brand: 'Aurore', category: 'gin', bottle_ml: 700, abv: 40.0, launch_date: '2019-03-01', valid_from: '2025-01-01', valid_to: null, is_current: true}
+
+  - name: ut_dim_product__rechargement_sans_nouvelle_version
+    description: "#11 - les mêmes instantanés rechargés (chaque ligne présente deux fois) : aucune nouvelle version"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
+    expect:
+      rows:
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_from: '2025-09-01', valid_to: '2025-09-30'}
+        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', valid_to: null}
+
+  - name: ut_dim_product__au_plus_une_version_valide
+    description: "#11 - n'importe quelle date et n'importe quel SKU : au plus une version valide. Cas piège : un attribut qui revient à une valeur antérieure (whisky, gin, whisky) donne trois versions qui se suivent sans se chevaucher"
+    model: dim_product
+    given:
+      - input: ref('brz_reference__sku_master')
+        rows:
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-08'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-09'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
+          - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'whisky', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-11'}
+    expect:
+      rows:
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_from: '2025-08-01', valid_to: '2025-09-30', is_current: false}
+        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', valid_to: '2025-10-31', is_current: false}
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_from: '2025-11-01', valid_to: null, is_current: true}
