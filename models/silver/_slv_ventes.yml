@@ -33,6 +33,9 @@ models:
       - name: file_name
         data_tests: [not_null]
       - name: file_row_number
+        description: >
+          Ligne du fichier en FR et US ; en MX, rang de la ligne de vente dans le fichier, par facture puis par
+          produit (ADR 0012) : la facture d'origine se retrouve en bronze (brz_dist_mx__ventes) par ce même ordre.
         data_tests: [not_null]
       - name: sale_date
         data_tests: [not_null]
