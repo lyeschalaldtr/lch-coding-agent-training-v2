@@ -1,5 +1,44 @@
 version: 2
 
+models:
+  - name: dim_product
+    description: >
+      Dimension produit historisée (SCD de type 2), recalculée à partir des 18 instantanés mensuels
+      sku_master_AAAA-MM.csv (ADR 0009). Une ligne par version : une suite d'instantanés consécutifs aux
+      attributs identiques. valid_from = premier jour du premier mois de la version, valid_to = veille de la
+      version suivante (bornes incluses), vide pour la version courante. Une vente prend la version valide
+      à sa date de vente (ADR 0008) (#11).
+    data_tests:
+      - unique:
+          column_name: "sku || '#' || valid_from"
+      # au plus une version valide par SKU et par date
+      - periodes_sans_chevauchement:
+          arguments:
+            cle: sku
+      # une seule version courante par SKU
+      - unique:
+          column_name: "case when is_current then sku end"
+    columns:
+      - name: sku
+        data_tests: [not_null]
+      - name: brand
+        data_tests: [not_null]
+      - name: category
+        data_tests: [not_null]
+      - name: bottle_ml
+        description: Contenance de la bouteille en millilitres, à la date de la version.
+        data_tests: [not_null]
+      - name: abv
+        data_tests: [not_null]
+      - name: launch_date
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: valid_to
+        description: Dernier jour de validité (inclus) ; vide pour la version courante.
+      - name: is_current
+        data_tests: [not_null]
+
 unit_tests:
   - name: ut_dim_product__deux_versions_sur_changement
     description: "#11 - AUR-CASKGIN-70 en whisky de 2025-01 à 2025-09 puis gin dès 2025-10 : deux versions, whisky du 2025-01-01 au 2025-09-30, gin à partir du 2025-10-01 (fin ouverte)"
