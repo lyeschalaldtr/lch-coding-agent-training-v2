@@ -1,0 +1,361 @@
+version: 2
+
+models:
+  - name: sell_out_monthly
+    description: >
+      Table du contrat (README) : une ligne par distributeur, SKU et mois du fichier qui déclare la vente (#12).
+
+unit_tests:
+  - name: ut_sell_out_monthly__litres
+    description: "#12 - 12 bouteilles de AUR-GIN-70 (700 ml) : liters = 8.400"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: 'AUR-GIN-70', bottles: 12,
+             net_amount_local: 300.00, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sku: 'AUR-GIN-70', liters: 8.400}
+
+  - name: ut_sell_out_monthly__caisses_9l
+    description: "#12 - 12 bouteilles de AUR-GIN-70 (700 ml, 8,4 L) : cases_9l = 0.933"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: 'AUR-GIN-70', bottles: 12,
+             net_amount_local: 300.00, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sku: 'AUR-GIN-70', cases_9l: 0.933}
+
+  - name: ut_sell_out_monthly__litres_rhum_75
+    description: "#12 - 10 bouteilles de AUR-RHUM-75 (750 ml) : liters = 7.500, cases_9l = 0.833"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: 'AUR-RHUM-75', bottles: 10,
+             net_amount_local: 250.00, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-RHUM-75', bottle_ml: 750, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sku: 'AUR-RHUM-75', liters: 7.500, cases_9l: 0.833}
+
+  - name: ut_sell_out_monthly__contenance_a_date
+    description: >
+      #12, ADR 0008 - ventes de GIN-01 en janvier 2026 (SKU daté AUR-GIN-70) et février 2026 (AUR-GIN-75) :
+      une ligne AUR-GIN-70 (700 ml) en janvier, une ligne AUR-GIN-75 (750 ml) en février
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2026-01-01', sale_date: '2026-01-15', distributor_product_code: 'GIN-01',
+             sku: 'AUR-GIN-70', bottles: 12, net_amount_local: 300.00, currency: 'EUR'}
+          - {distributor_id: 'FR', sales_month: '2026-02-01', sale_date: '2026-02-10', distributor_product_code: 'GIN-01',
+             sku: 'AUR-GIN-75', bottles: 12, net_amount_local: 320.00, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+          - {sku: 'AUR-GIN-75', bottle_ml: 750, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2026-01-01', currency: 'EUR', rate_per_eur: 1.0000}
+          - {rate_month: '2026-02-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sales_month: '2026-01-01', sku: 'AUR-GIN-70', liters: 8.400}
+        - {sales_month: '2026-02-01', sku: 'AUR-GIN-75', liters: 9.000}
+
+  - name: ut_sell_out_monthly__code_inconnu
+    description: "#12 - sku = '-1' : liters et cases_9l NULL ; bottles et montants renseignés"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: '-1', bottles: 4,
+             net_amount_local: 239.60, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sku: '-1', bottles: 4, liters: null, cases_9l: null, net_amount_local: 239.60, net_amount_eur: 239.60}
+
+  - name: ut_sell_out_monthly__euros_usd
+    description: "#12 - 111,70 USD dans le fichier de 2025-01, taux USD 2025-01 = 1,1170 : net_amount_eur = 100.00"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-01-01', sale_date: '2025-01-12', sku: 'AUR-GIN-70', bottles: 4,
+             net_amount_local: 111.70, currency: 'USD'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-01-01', currency: 'USD', rate_per_eur: 1.1170}
+          - {rate_month: '2025-02-01', currency: 'USD', rate_per_eur: 1.2000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {currency: 'USD', net_amount_local: 111.70, net_amount_eur: 100.00}
+
+  - name: ut_sell_out_monthly__euros_sens_du_taux
+    description: "#12 - 85,00 dans une devise au taux 0,85 du mois du fichier : net_amount_eur = 100.00 (taux « 1 EUR = x devise »)"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'XX', sales_month: '2025-03-01', sale_date: '2025-03-05', sku: 'AUR-GIN-70', bottles: 3,
+             net_amount_local: 85.00, currency: 'GBP'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-03-01', currency: 'GBP', rate_per_eur: 0.8500}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {currency: 'GBP', net_amount_local: 85.00, net_amount_eur: 100.00}
+
+  - name: ut_sell_out_monthly__euros_taux_du_mois_du_fichier
+    description: >
+      #12 - retour daté de janvier 2026 dans le fichier US de février 2026 : converti au taux de février
+      (-223,40 USD ; taux février 1,1170, taux janvier 1,2000 : -200.00 EUR)
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'US', sales_month: '2026-02-01', sale_date: '2026-01-20', sku: 'AUR-GIN-70', bottles: -8,
+             net_amount_local: -223.40, currency: 'USD'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2026-01-01', currency: 'USD', rate_per_eur: 1.2000}
+          - {rate_month: '2026-02-01', currency: 'USD', rate_per_eur: 1.1170}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sales_month: '2026-02-01', net_amount_local: -223.40, net_amount_eur: -200.00}
+
+  - name: ut_sell_out_monthly__euros_vente_fr
+    description: "#12 - une vente FR : net_amount_eur = net_amount_local, currency = 'EUR'"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: 'AUR-GIN-70', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'EUR', rate_per_eur: 1.0000}
+          - {rate_month: '2025-04-01', currency: 'USD', rate_per_eur: 1.1170}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', currency: 'EUR', net_amount_local: 179.40, net_amount_eur: 179.40}
+
+  - name: ut_sell_out_monthly__exercice_fiscal_juillet
+    description: "#12 - sales_month = 2025-07-01 : fiscal_year = 2026, fiscal_month = 1"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-07-01', sale_date: '2025-07-15', sku: 'AUR-GIN-70', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-07-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sales_month: '2025-07-01', fiscal_year: 2026, fiscal_month: 1}
+
+  - name: ut_sell_out_monthly__exercice_fiscal_janvier
+    description: "#12 - sales_month = 2025-01-01 : fiscal_year = 2025, fiscal_month = 7"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-01-01', sale_date: '2025-01-15', sku: 'AUR-GIN-70', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-01-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sales_month: '2025-01-01', fiscal_year: 2025, fiscal_month: 7}
+
+  - name: ut_sell_out_monthly__exercice_fiscal_juin
+    description: "#12 - sales_month = 2026-06-01 : fiscal_year = 2026, fiscal_month = 12"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2026-06-01', sale_date: '2026-06-15', sku: 'AUR-GIN-70', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2026-06-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {sales_month: '2026-06-01', fiscal_year: 2026, fiscal_month: 12}
+
+  - name: ut_sell_out_monthly__fiabilite
+    description: >
+      #12 - FR 2025-05 marqué fiable dans file_reconciliation : is_reliable = true sur toutes les lignes
+      FR 2025-05 (US 2025-05, non fiable, reste false)
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-05-01', sale_date: '2025-05-10', sku: 'AUR-GIN-70', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+          - {distributor_id: 'FR', sales_month: '2025-05-01', sale_date: '2025-05-12', sku: 'AUR-RHUM-75', bottles: 3,
+             net_amount_local: 90.00, currency: 'EUR'}
+          - {distributor_id: 'US', sales_month: '2025-05-01', sale_date: '2025-05-12', sku: 'AUR-GIN-70', bottles: 12,
+             net_amount_local: 455.40, currency: 'USD'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+          - {sku: 'AUR-RHUM-75', bottle_ml: 750, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-05-01', currency: 'EUR', rate_per_eur: 1.0000}
+          - {rate_month: '2025-05-01', currency: 'USD', rate_per_eur: 1.1170}
+      - input: ref('file_reconciliation')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-05-01', is_reliable: true}
+          - {distributor_id: 'US', sales_month: '2025-05-01', is_reliable: false}
+    expect:
+      rows:
+        - {distributor_id: 'FR', sku: 'AUR-GIN-70', is_reliable: true}
+        - {distributor_id: 'FR', sku: 'AUR-RHUM-75', is_reliable: true}
+        - {distributor_id: 'US', sku: 'AUR-GIN-70', is_reliable: false}
+
+  - name: ut_sell_out_monthly__grain
+    description: "#12 - deux ventes du même SKU, même distributeur, même mois : une seule ligne, bouteilles et montants additionnés"
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: 'AUR-GIN-70', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sale_date: '2025-04-20', sku: 'AUR-GIN-70', bottles: 12,
+             net_amount_local: 358.80, currency: 'EUR'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'EUR', rate_per_eur: 1.0000}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sku: 'AUR-GIN-70', sales_month: '2025-04-01', bottles: 18, liters: 12.600,
+           net_amount_local: 538.20, net_amount_eur: 538.20}
+
+  - name: ut_sell_out_monthly__retours_nets_agreges
+    description: >
+      #12 (réserve du relecteur sur la PR #16) - US 720112 : 24 bouteilles SALE et 6 RET dans le même fichier
+      (24 et -6 en silver) : 18 bouteilles nettes une fois agrégées
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-04-01', sale_date: '2025-04-03', distributor_product_code: '720112',
+             sku: 'AUR-WHISKY12-75', bottles: 24, net_amount_local: 910.80, currency: 'USD'}
+          - {distributor_id: 'US', sales_month: '2025-04-01', sale_date: '2025-04-18', distributor_product_code: '720112',
+             sku: 'AUR-WHISKY12-75', bottles: -6, net_amount_local: -227.70, currency: 'USD'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-WHISKY12-75', bottle_ml: 750, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'USD', rate_per_eur: 1.1170}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'US', sku: 'AUR-WHISKY12-75', bottles: 18, net_amount_local: 683.10}
+
+  - name: ut_sell_out_monthly__arrondis
+    description: >
+      #12 - litres et caisses à 3 décimales, montants à 2 décimales : 7 bouteilles de 700 ml (4,9 L ;
+      0,5444… caisse) et 100,00 USD au taux 1,1170 (89,5255… EUR) : liters = 4.900, cases_9l = 0.544,
+      net_amount_eur = 89.53
+    model: sell_out_monthly
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-04-01', sale_date: '2025-04-10', sku: 'AUR-GIN-70', bottles: 7,
+             net_amount_local: 100.00, currency: 'USD'}
+      - input: ref('dim_product')
+        rows:
+          - {sku: 'AUR-GIN-70', bottle_ml: 700, valid_from: '2025-01-01', valid_to: null}
+      - input: ref('slv_taux_change')
+        rows:
+          - {rate_month: '2025-04-01', currency: 'USD', rate_per_eur: 1.1170}
+      - input: ref('file_reconciliation')
+        rows: []
+    expect:
+      rows:
+        - {liters: 4.900, cases_9l: 0.544, net_amount_local: 100.00, net_amount_eur: 89.53}
