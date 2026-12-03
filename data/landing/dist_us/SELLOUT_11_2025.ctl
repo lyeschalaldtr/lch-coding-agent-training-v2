@@ -1,1 +1,1 @@
-{"bottles": 2827, "amount": 85288.32}
+{"bottles": 5712, "amount": 169050.78}
