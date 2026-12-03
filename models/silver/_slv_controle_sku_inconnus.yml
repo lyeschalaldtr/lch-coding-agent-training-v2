@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: slv_controle_sku_inconnus
+    description: >
+      Part des bouteilles nettes en sku = '-1', par distributeur et par mois (#10). Au-delà du seuil
+      (var seuil_sku_inconnu_pct, 2 %), depasse_seuil est vrai et message nomme le distributeur et le mois ;
+      le test de données sur message fait alors échouer le build.
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+    columns:
+      - name: distributor_id
+        data_tests: [not_null]
+      - name: sales_month
+        data_tests: [not_null]
+      - name: part_sku_inconnu_pct
+        description: Part des bouteilles nettes du mois en sku = '-1', en %, arrondie à 2 décimales (affichage).
+      - name: depasse_seuil
+        description: Vrai si la part exacte (non arrondie) est strictement supérieure au seuil.
+        data_tests: [not_null]
+      - name: message
+        description: "Renseigné seulement au-delà du seuil, ex. « FR 2026-03 : 2.01 % des bouteilles en sku -1, au-delà du seuil de 2 % »."
+        data_tests:
+          # règle : codes inconnus, au-delà de 2 % le pipeline échoue (sévérité error : fait échouer dbt build)
+          - aucune_valeur:
+              config:
+                severity: error
+                store_failures: true
+
+unit_tests:
+  - name: ut_slv_controle_sku_inconnus__seuil_mois_reel
+    description: "#10 - un mois FR à 1,17 % de bouteilles en sku '-1' (2025-04, réel : 16 sur 1 369) : le pipeline passe"
+    model: slv_controle_sku_inconnus
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sku: 'AUR-GIN-70', bottles: 1353}
+          - {distributor_id: 'FR', sales_month: '2025-04-01', sku: '-1', bottles: 16}
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-04-01', bottles: 1369, bottles_sku_inconnu: 16,
+           part_sku_inconnu_pct: 1.17, depasse_seuil: false, message: null}
+
+  - name: ut_slv_controle_sku_inconnus__seuil_exact
+    description: "#10 - un mois à 2,00 % exactement : le pipeline passe (« au-delà de 2 % »)"
+    model: slv_controle_sku_inconnus
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2026-03-01', sku: 'AUR-GIN-75', bottles: 9800}
+          - {distributor_id: 'FR', sales_month: '2026-03-01', sku: '-1', bottles: 200}
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2026-03-01', part_sku_inconnu_pct: 2.00, depasse_seuil: false,
+           message: null}
+
+  - name: ut_slv_controle_sku_inconnus__seuil_depasse
+    description: "#10 - un mois à 2,01 % : le pipeline échoue, message nommant le distributeur et le mois"
+    model: slv_controle_sku_inconnus
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2026-03-01', sku: 'AUR-GIN-75', bottles: 9799}
+          - {distributor_id: 'FR', sales_month: '2026-03-01', sku: '-1', bottles: 201}
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2026-03-01', part_sku_inconnu_pct: 2.01, depasse_seuil: true,
+           message: 'FR 2026-03 : 2.01 % des bouteilles en sku -1, au-delà du seuil de 2 %'}
