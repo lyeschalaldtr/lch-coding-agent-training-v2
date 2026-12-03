@@ -66,12 +66,15 @@ def check_git(c: str) -> None:
         deny("--no-verify contourne les hooks git du projet.")
     if re.search(r"core\.hookspath", c, re.IGNORECASE) and not re.search(r"core\.hookspath\s+\.githooks\s*$", c, re.IGNORECASE):
         deny("core.hooksPath doit rester .githooks.")
-    if re.search(r"\bgit\s+push\b", c):
-        if re.search(r"(\s--force\b|\s-f\b|--force-with-lease|\s\+\S)", c):
+    # Chaque segment d'une commande chaînée est analysé seul (un `--base main` après `&&` n'est pas un push).
+    for seg in re.split(r"&&|\|\||;|\||\n", c):
+        if not re.search(r"\bgit\s+push\b", seg):
+            continue
+        if re.search(r"(\s--force\b|\s-f\b|--force-with-lease|\s\+\S)", seg):
             deny("git push forcé interdit.")
-        if re.search(r"\b(main|master)\b", c):
+        if re.search(r"\b(main|master)\b", seg):
             deny("push direct sur main interdit : passez par une pull request.")
-        if re.fullmatch(r"\s*git\s+push\s*", c) and current_branch() in ("main", "master"):
+        if not re.search(r"\bgit\s+push\s+(-\S+\s+)*\S+\s+\S", seg) and current_branch() in ("main", "master"):
             deny("push direct sur main interdit : passez par une pull request.")
     if re.search(r"\bgit\s+(commit|merge|rebase|cherry-pick)\b", c) and current_branch() in ("main", "master"):
         deny("aucun commit ni merge sur main : créez la branche de l'item (skill commit-and-pr).")

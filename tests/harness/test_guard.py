@@ -32,6 +32,7 @@ DENY = [
     ("Bash", {"command": 'snow sql -q "delete from raw.sales"'}),
     ("Bash", {"command": "git push --force origin chore/5-harnais"}),
     ("Bash", {"command": "git push origin main"}),
+    ("Bash", {"command": "git status && git push origin HEAD:main"}),
     ("Bash", {"command": "git commit --no-verify -m x"}),
     ("Bash", {"command": "git config core.hooksPath /dev/null"}),
     ("Bash", {"command": "echo 5 > .claude/full-build.ok"}),
@@ -53,6 +54,7 @@ ALLOW = [
     ("Bash", {"command": "git config core.hooksPath .githooks"}),
     ("Bash", {"command": 'git add .claude/hooks .githooks && git commit -m "chore(x): y" -m "Co-Authored-By: A <a@b.c>"'}),
     ("Bash", {"command": "git update-index --chmod=+x .githooks/pre-commit"}),
+    ("Bash", {"command": f"git push -u origin chore/5-harnais && {GH} pr create --base main --title x"}),
 ]
 REVIEWER_DENY = [
     "git commit -m x",

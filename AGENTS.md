@@ -55,5 +55,6 @@
 
 - **2026-12-03** : une liste de fichiers coupée par `head -40` m'a fait affirmer à tort que `data/landing/reference/` était incomplet (21 fichiers en réalité). → Ne jamais conclure à l'absence d'un fichier sur une sortie tronquée : compter d'abord (`ls <dossier> | wc -l`). Étape ajoutée au skill `explore-source`.
 - **2026-12-03** : `guard.py` refusait un simple `git add .githooks` dont le message de commit contenait `<adresse>` : il prenait le `>` pour une redirection. → Le contrôle ne vise plus que les écritures dirigées vers le harnais ; cas ajoutés à `tests/harness/test_guard.py`. Relancer ce script après toute modification de `guard.py`.
+- **2026-12-03** : `guard.py` refusait `git push … && gh pr create --base main` : il lisait `main` dans toute la commande chaînée. → Les règles git s'appliquent désormais segment par segment ; cas ajouté aux tests.
 - **2026-12-03** : `guard.py` refuse toute commande qui *mentionne* un chemin sensible, même dans un message de commit ou un motif `grep`. C'est voulu. → Reformuler le texte (« dossier du formateur »), ne pas chercher à contourner.
 - **2026-12-03** : `gh` est installé mais absent du PATH de la session VS Code. → Toujours appeler `gh` par son chemin complet (tableau Commandes).
