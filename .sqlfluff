@@ -6,6 +6,12 @@ max_line_length = 120
 
 [sqlfluff:templater:jinja]
 apply_dbt_builtins = True
+# Les macros du projet (ex. put_landing_files) doivent être connues du templater.
+load_macros_from_path = macros
+
+# Valeurs factices pour le lint seulement : la compilation dbt utilise la vraie cible.
+[sqlfluff:templater:jinja:context]
+target = {"database": "lint_db", "schema": "lint_schema", "name": "dev"}
 
 [sqlfluff:indentation]
 tab_space_size = 4

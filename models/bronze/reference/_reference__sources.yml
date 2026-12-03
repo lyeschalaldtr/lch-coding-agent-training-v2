@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: reference
+    description: >
+      Référentiels (distributeurs, correspondance datée des codes produits, taux de change mensuels, instantanés mensuels du référentiel produits), copiés par PUT dans le dossier reference/ du stage interne `landing` (ADR 0004).
+    database: "{{ target.database }}"
+    schema: "{{ target.schema }}"
+    tables:
+      - name: landing
+        identifier: landing
+        description: >
+          Stage interne (pas une table), lu dans son sous-dossier reference/.
+          Fichiers CSV UTF-8 sans BOM, LF, séparateur `,`, avec en-tête.

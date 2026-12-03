@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: dist_fr
+    description: >
+      Fichiers de ventes mensuelles du distributeur France, copiés par PUT dans le dossier
+      dist_fr/ du stage interne `landing` (ADR 0004). Le stage est la seule copie du brut.
+    database: "{{ target.database }}"
+    schema: "{{ target.schema }}"
+    tables:
+      - name: landing
+        identifier: landing
+        description: >
+          Stage interne (pas une table), lu dans son sous-dossier dist_fr/.
+          Fichiers `ventes_AAAA-MM_vN.csv`, UTF-8 avec BOM, CRLF, séparateur `;`, 7 colonnes, dernière ligne `TOTAL`.
