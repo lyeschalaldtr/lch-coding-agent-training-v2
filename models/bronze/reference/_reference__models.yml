@@ -1,5 +1,86 @@
 version: 2
 
+models:
+  - name: brz_reference__sku_master_stage
+    description: >
+      Lecture brute des instantanés mensuels sku_master_AAAA-MM.csv du stage : 6 colonnes en texte.
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: reference
+            pattern: '.*sku_master_[0-9]{4}-[0-9]{2}[.]csv'
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_reference__distributors
+    description: >
+      Liste des distributeurs telle que reçue (distributors.csv), en texte.
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: reference
+            pattern: '.*distributors[.]csv'
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_reference__distributor_sku_mapping
+    description: >
+      Correspondance datée code distributeur -> SKU telle que reçue (distributor_sku_mapping.csv), en texte ; valid_to vide = toujours valide.
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: reference
+            pattern: '.*distributor_sku_mapping[.]csv'
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_reference__fx_monthly_rates
+    description: >
+      Taux de change mensuels (1 EUR = x devise) tels que reçus (fx_monthly_rates.csv), en texte. Les taux GBP et MXN sont gardés tels quels.
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: reference
+            pattern: '.*fx_monthly_rates[.]csv'
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_reference__sku_master
+    description: >
+      Instantanés mensuels du référentiel produits, en texte, avec le mois de l'instantané tiré du nom de fichier. Base de la dimension produit SCD2 (silver).
+    data_tests:
+      - unique:
+          column_name: "file_name || '#' || file_row_number"
+    columns:
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+      - name: snapshot_month
+        data_tests: [not_null]
+      - name: sku
+        data_tests: [not_null]
+
 unit_tests:
   - name: ut_brz_reference__sku_master__snapshot_month
     description: "#7 - sku_master_2025-10.csv : snapshot_month 2025-10 sur chacune de ses lignes"
