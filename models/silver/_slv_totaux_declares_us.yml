@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: slv_totaux_declares_us
+    description: >
+      Totaux déclarés par le distributeur US (fichier .ctl JSON du mois), typés, une ligne par mois
+      pour la version retenue (ADR 0005 ; toujours 1 aux US). Base du rapprochement (#13).
+      Mêmes colonnes que slv_totaux_declares_fr.
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+    columns:
+      - name: distributor_id
+        data_tests: [not_null]
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: declared_bottles
+        data_tests: [not_null]
+      - name: declared_amount_local
+        data_tests: [not_null]
+
+unit_tests:
+  - name: ut_slv_totaux_declares_us__fichier_ctl
+    description: >
+      #9 - SELLOUT_01_2025.ctl = {"bottles": 3086, "amount": 92956.85} : totaux déclarés US 2025-01,
+      declared_bottles 3086, declared_amount_local 92956.85
+    model: slv_totaux_declares_us
+    given:
+      - input: ref('brz_dist_us__controles')
+        rows:
+          - {bottles: '3086', amount: '92956.85', file_name: 'SELLOUT_01_2025.ctl', distributor_id: 'US',
+             file_month: '2025-01', file_version: '1'}
+    expect:
+      rows:
+        - {distributor_id: 'US', sales_month: '2025-01-01', file_name: 'SELLOUT_01_2025.ctl', file_version: 1,
+           declared_bottles: 3086, declared_amount_local: 92956.85}

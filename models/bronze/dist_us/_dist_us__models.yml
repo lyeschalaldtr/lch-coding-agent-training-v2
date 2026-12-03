@@ -51,6 +51,13 @@ models:
           - accepted_values:
               arguments:
                 values: ['US']
+      - name: txn_type
+        description: Type de ligne, SALE (vente) ou RET (retour, quantité et montant positifs dans le fichier).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SALE', 'RET']
       - name: file_month
         data_tests: [not_null]
       - name: file_version
