@@ -1,4 +1,4 @@
--- #8, ADR 0005 : FR 2025-11 = 1 572 bouteilles (v2), jamais 1 595 (v1) ni 3 167 (v1 + v2).
+-- #8, #21, ADR 0005 : FR 2025-11 = 2 898 bouteilles (v2), jamais 2 947 (v1) ni 5 845 (v1 + v2).
 -- À lancer après deux exécutions successives du pipeline : le résultat ne doit pas changer.
 -- Échec : un autre total, une autre version que 2, ou un autre fichier que ventes_2025-11_v2.csv.
 with mois as (
@@ -17,7 +17,7 @@ final as (
         fichiers
     from mois
     where
-        bottles is distinct from 1572
+        bottles is distinct from 2898
         or versions is distinct from '2'
         or fichiers is distinct from 'ventes_2025-11_v2.csv'
 )
