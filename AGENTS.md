@@ -1,5 +1,59 @@
 # AGENTS.md
 
-- Projet : un pipeline dbt sur Snowflake qui consolide les ventes mensuelles (sell-out) des distributeurs FR, UK et US de Maison Aurore.
+## Le projet
+
+- Un pipeline dbt sur Snowflake qui consolide les ventes mensuelles (sell-out) des distributeurs FR, UK et US de Maison Aurore. Il livre `sell_out_monthly`, `file_reconciliation` et une dimension produit SCD2.
 - Le board GitHub Projects `de_lab` (https://github.com/users/lyeschalaldtr/projects/14) est la seule source de vérité.
-- Tu ne modifies rien qui n'ait un item sur le board.
+- Le brief, les règles métier et le contrat sont dans `README.md`.
+
+## Règles qui valent toujours
+
+- Tu ne modifies rien qui n'ait un item sur le board (skill `board-workflow`).
+- Aucune décision d'architecture sans ADR dans `docs/adr/` (skill `write-adr`). Tu ne passes jamais un ADR à « Accepté » toi-même.
+- Une branche par item, jamais de commit sur `main` (skill `commit-and-pr`).
+- Test unitaire avant le modèle, à partir des exemples du board (skill `board-example-to-unit-test`).
+- Une source se profile avant d'être chargée (skill `explore-source`).
+- Pas de merge sans le verdict « APPROUVÉ » de l'agent `reviewer`, posté sur la PR.
+- Tu n'ouvres jamais `trainer/`, ni `~/.dbt/` (identifiants), ni `.env`.
+
+## Commandes
+
+`gh`, `dbt` et `sqlfluff` ne sont pas dans le PATH de la session : utilise les chemins ci-dessous (bash).
+
+| Quoi | Commande |
+| :--- | :--- |
+| Installer l'outillage | `uv pip install --python .venv/Scripts/python.exe -r requirements.txt` |
+| Activer les hooks git (une fois par clone) | `git config core.hooksPath .githooks` |
+| dbt (profil `de_lab`, cible `dev` seulement) | `.venv/Scripts/dbt.exe <commande> --select <modèles>` |
+| Lint SQL | `.venv/Scripts/sqlfluff.exe lint models` |
+| Profiler une source | `.venv/Scripts/python.exe .claude/skills/explore-source/profile_source.py <fichier\|dossier>` |
+| GitHub / board | `"/c/Program Files/GitHub CLI/gh.exe" …` (repo `lyeschalaldtr/lch-coding-agent-training-v2`) |
+
+**Build complet** (`dbt run` ou `dbt build` sans `--select`, par ex. les deux exécutions de fin d'étape 4) : il est refusé par défaut. L'utilisateur l'autorise lui-même en écrivant le nombre d'exécutions permises : `echo 2 > .claude/full-build.ok`. Chaque build complet décompte 1. Tu ne crées jamais ce fichier.
+
+## Conventions : machine ou jugement
+
+| Convention | Garantie par | Brique |
+| :--- | :--- | :--- |
+| Style SQL : minuscules, virgules en fin de ligne, alias explicites, longueur de ligne, pas de `select *` | Machine | SQLFluff : hook post-modification + pre-commit |
+| Le modèle compile, les `ref`/`source` existent | Machine | `dbt compile` (hook post-modification), `dbt parse` (pre-commit) |
+| Message de commit conventionnel | Machine | hook git `commit-msg` |
+| Pas de commit ni push sur `main`, pas de push forcé, pas de `--no-verify` | Machine | `guard.py` (PreToolUse) |
+| Identifiants, `trainer/`, cible ≠ dev, `--full-refresh`, drop/truncate/delete, build complet | Machine | `guard.py` + `permissions.deny` |
+| Pas de merge sans verdict du relecteur | Machine | `guard.py` vérifie le commentaire de verdict sur la PR |
+| Relecteur en lecture seule | Machine | outils de l'agent + liste blanche `guard.py --reviewer` |
+| Contenu de chaque couche (bronze texte, typage en silver, gold = contrat) | Jugement | `.claude/rules/models.md`, relecteur |
+| Nommage des modèles par couche | Jugement | `.claude/rules/models.md`, relecteur |
+| CTE par étape, règle métier commentée | Jugement | `.claude/rules/models.md`, relecteur |
+| Test unitaire avant le modèle, tiré du board | Jugement (ordre visible dans l'historique) | skill `board-example-to-unit-test`, relecteur |
+| Un item par PR, PR remplie selon le modèle | Jugement | skill `commit-and-pr`, `.github/pull_request_template.md`, relecteur |
+| ADR pour chaque choix majeur | Jugement | skill `write-adr`, relecteur |
+
+## Leçons
+
+À compléter à chaque erreur de l'agent : date, ce qui s'est passé, la règle ou la brique qui l'empêche désormais.
+
+- **2026-12-03** : une liste de fichiers coupée par `head -40` m'a fait affirmer à tort que `data/landing/reference/` était incomplet (21 fichiers en réalité). → Ne jamais conclure à l'absence d'un fichier sur une sortie tronquée : compter d'abord (`ls <dossier> | wc -l`). Étape ajoutée au skill `explore-source`.
+- **2026-12-03** : `guard.py` refusait un simple `git add .githooks` dont le message de commit contenait `<adresse>` : il prenait le `>` pour une redirection. → Le contrôle ne vise plus que les écritures dirigées vers le harnais ; cas ajoutés à `tests/harness/test_guard.py`. Relancer ce script après toute modification de `guard.py`.
+- **2026-12-03** : `guard.py` refuse toute commande qui *mentionne* un chemin sensible, même dans un message de commit ou un motif `grep`. C'est voulu. → Reformuler le texte (« dossier du formateur »), ne pas chercher à contourner.
+- **2026-12-03** : `gh` est installé mais absent du PATH de la session VS Code. → Toujours appeler `gh` par son chemin complet (tableau Commandes).
