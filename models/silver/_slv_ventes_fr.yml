@@ -6,6 +6,45 @@ models:
       Ventes FR typées et normalisées, une ligne par ligne de vente du fichier retenu
       (dernière version du mois, ADR 0005), doublons exacts compris (ADR 0006), ligne TOTAL exclue.
       Colonnes communes avec les ventes US (#9).
+    data_tests:
+      - unique:
+          column_name: "file_name || '#' || file_row_number"
+      - une_valeur_par_groupe:
+          arguments:
+            column_name: file_version
+            group_by: [distributor_id, sales_month]
+    columns:
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FR']
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+      - name: sale_date
+        description: Date de la ligne, lue en jour/mois/année ; NULL si la date est illisible (le test échoue).
+        data_tests: [not_null]
+      - name: distributor_product_code
+        data_tests: [not_null]
+      - name: bottles
+        description: Bouteilles de la ligne, négatives pour un retour.
+        data_tests: [not_null]
+      - name: net_amount_local
+        description: Montant HT de la ligne en devise locale, négatif pour un retour.
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['EUR']
 
 unit_tests:
   - name: ut_slv_ventes_fr__date_jour_31

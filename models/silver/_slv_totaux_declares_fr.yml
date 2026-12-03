@@ -5,6 +5,22 @@ models:
     description: >
       Totaux déclarés par le distributeur FR (ligne TOTAL du fichier), typés, une ligne par mois
       pour la version retenue du fichier (ADR 0005). Base du rapprochement (#13).
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+    columns:
+      - name: distributor_id
+        data_tests: [not_null]
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: declared_bottles
+        data_tests: [not_null]
+      - name: declared_amount_local
+        data_tests: [not_null]
 
 unit_tests:
   - name: ut_slv_totaux_declares_fr__montant_total
