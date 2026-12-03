@@ -3,7 +3,64 @@ version: 2
 models:
   - name: sell_out_monthly
     description: >
-      Table du contrat (README) : une ligne par distributeur, SKU et mois du fichier qui déclare la vente (#12).
+      Table du contrat (README) : une ligne par distributeur, SKU et mois du fichier qui déclare la vente,
+      bouteilles nettes des retours, litres et caisses de 9 L à la contenance du produit valide à la date de
+      vente (ADR 0008), montants convertis en euros au taux du mois du fichier, exercice fiscal juillet-juin,
+      fiabilité reprise de file_reconciliation (#12). Types et noms de colonnes exactement ceux du contrat.
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sku || '#' || sales_month"
+    columns:
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FR', 'US']
+      - name: sku
+        description: SKU Maison Aurore valide à la date de vente ; '-1' pour un code produit inconnu.
+        data_tests: [not_null]
+      - name: sales_month
+        description: Premier jour du mois du fichier qui déclare la vente.
+        data_tests: [not_null]
+      - name: fiscal_year
+        data_tests: [not_null]
+      - name: fiscal_month
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                quote: false
+      - name: bottles
+        data_tests: [not_null]
+      - name: liters
+        description: Litres, 3 décimales ; vide pour sku = '-1' (contenance inconnue).
+        data_tests:
+          - not_null:
+              config:
+                where: "sku <> '-1'"
+          - aucune_valeur:
+              config:
+                where: "sku = '-1'"
+      - name: cases_9l
+        description: Caisses de 9 litres (litres / 9), 3 décimales ; vide pour sku = '-1'.
+        data_tests:
+          - not_null:
+              config:
+                where: "sku <> '-1'"
+          - aucune_valeur:
+              config:
+                where: "sku = '-1'"
+      - name: net_amount_local
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
+      - name: net_amount_eur
+        description: Montant net en euros ; vide si le taux du mois du fichier manque, d'où le test.
+        data_tests: [not_null]
+      - name: is_reliable
+        data_tests: [not_null]
 
 unit_tests:
   - name: ut_sell_out_monthly__litres

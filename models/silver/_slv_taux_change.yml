@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: slv_taux_change
+    description: >
+      Taux de change mensuels typés (fx_monthly_rates.csv), exprimés en « 1 EUR = x devise » :
+      une ligne par mois et par devise. Sert à la conversion en euros de sell_out_monthly (#12).
+    data_tests:
+      - unique:
+          column_name: "currency || '#' || rate_month"
+    columns:
+      - name: rate_month
+        description: Premier jour du mois du taux.
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
+      - name: rate_per_eur
+        description: Unités de devise pour 1 EUR.
+        data_tests: [not_null]
