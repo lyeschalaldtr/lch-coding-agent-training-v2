@@ -4,3 +4,7 @@ dbt_packages/
 logs/
 profiles.yml
 .env
+.claude/full-build.ok
+.claude/settings.local.json
+__pycache__/
+.review/

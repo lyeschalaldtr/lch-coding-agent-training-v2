@@ -1,0 +1,22 @@
+name: de_lab
+version: "0.1.0"
+config-version: 2
+
+# Profil local (~/.dbt/profiles.yml), cible unique : dev.
+profile: de_lab
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+clean-targets: ["target", "dbt_packages"]
+
+# Les matérialisations par couche se décident par ADR (epics Bronze, Silver, Gold).
+models:
+  de_lab:
+    bronze: {}
+    silver: {}
+    gold: {}

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec ".venv/Scripts/python.exe" ".githooks/commit_msg.py" "$1"
