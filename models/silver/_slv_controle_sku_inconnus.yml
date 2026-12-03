@@ -6,6 +6,27 @@ models:
       Part des bouteilles nettes en sku = '-1', par distributeur et par mois (#10). Au-delà du seuil
       (var seuil_sku_inconnu_pct, 2 %), depasse_seuil est vrai et message nomme le distributeur et le mois ;
       le test de données sur message fait alors échouer le build.
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+    columns:
+      - name: distributor_id
+        data_tests: [not_null]
+      - name: sales_month
+        data_tests: [not_null]
+      - name: part_sku_inconnu_pct
+        description: Part des bouteilles nettes du mois en sku = '-1', en %, arrondie à 2 décimales (affichage).
+      - name: depasse_seuil
+        description: Vrai si la part exacte (non arrondie) est strictement supérieure au seuil.
+        data_tests: [not_null]
+      - name: message
+        description: "Renseigné seulement au-delà du seuil, ex. « FR 2026-03 : 2.01 % des bouteilles en sku -1, au-delà du seuil de 2 % »."
+        data_tests:
+          # règle : codes inconnus, au-delà de 2 % le pipeline échoue (sévérité error : fait échouer dbt build)
+          - aucune_valeur:
+              config:
+                severity: error
+                store_failures: true
 
 unit_tests:
   - name: ut_slv_controle_sku_inconnus__seuil_mois_reel

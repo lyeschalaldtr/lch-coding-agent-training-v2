@@ -6,6 +6,54 @@ models:
       Ventes FR (slv_ventes_fr) et US (slv_ventes_us) réunies, une ligne par ligne de vente, avec le SKU
       Maison Aurore valide à la date de vente (distributor_sku_mapping.csv). Code inconnu, ou période de
       validité qui ne couvre pas la date : sku = '-1', la ligne est gardée avec ses bouteilles et son montant (#10).
+    data_tests:
+      # une ligne par ligne de vente : deux périodes de correspondance qui se chevauchent dupliqueraient la vente
+      - unique:
+          column_name: "distributor_id || '#' || file_name || '#' || file_row_number"
+      # aucune vente perdue ni ajoutée entre S1 + S2 et ce modèle
+      - memes_totaux_que:
+          arguments:
+            column_name: bottles
+            group_by: [distributor_id, sales_month]
+            modeles: [slv_ventes_fr, slv_ventes_us]
+      - memes_totaux_que:
+          arguments:
+            column_name: net_amount_local
+            group_by: [distributor_id, sales_month]
+            modeles: [slv_ventes_fr, slv_ventes_us]
+    columns:
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FR', 'US']
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+      - name: sale_date
+        data_tests: [not_null]
+      - name: distributor_product_code
+        data_tests: [not_null]
+      - name: sku
+        description: SKU Maison Aurore valide à la date de vente ; '-1' pour un code inconnu ou hors période de validité.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('brz_reference__distributor_sku_mapping')
+                field: sku
+              config:
+                where: "sku <> '-1'"
+      - name: bottles
+        data_tests: [not_null]
+      - name: net_amount_local
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
 
 unit_tests:
   - name: ut_slv_ventes__correspondance_avant_bascule
