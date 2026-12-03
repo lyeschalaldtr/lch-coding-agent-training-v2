@@ -50,8 +50,8 @@ unit_tests:
           - {sku: 'AUR-CASKGIN-70', brand: 'Aurore', category: 'gin', bottle_ml: '700', abv: '43.0', launch_date: '2023-10-01', snapshot_month: '2025-10'}
     expect:
       rows:
-        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_to: '2025-09-30', is_current: false}
-        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', is_current: true}
+        - {sku: 'AUR-CASKGIN-70', category: 'whisky', valid_from: '2025-09-01', valid_to: '2025-09-30', is_current: false}
+        - {sku: 'AUR-CASKGIN-70', category: 'gin', valid_from: '2025-10-01', valid_to: null, is_current: true}
 
   - name: ut_dim_product__apparition_tardive
     description: "#11 - AUR-GIN-75 absent jusqu'à l'instantané 2026-02 : une version, valide à partir du 2026-02-01"
