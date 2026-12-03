@@ -1,0 +1,233 @@
+﻿date_vente;code_produit;libelle;quantite;prix_unitaire;montant_ht;client
+01/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;22;39,90;877,80;Bar L'Éclipse
+01/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;3;19,35;58,05;Épicerie Fine des Halles
+01/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;3;39,90;119,70;Comptoir des Vignes
+01/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;12;23,85;286,20;Épicerie Fine des Halles
+01/06/2026;GIN-03;Gin Aurore Rosé 70 cl;24;18,90;453,60;Épicerie Fine des Halles
+01/06/2026;GIN-02;Gin Aurore Signature 1 L;21;23,90;501,90;Bar L'Éclipse
+01/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;23;21,50;494,50;Caviste de l'Arsenal
+01/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;15;21,76;326,40;Bar L'Éclipse
+02/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;11;15,90;174,90;Hôtel du Parc
+02/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;14;15,90;222,60;Épicerie Fine des Halles
+02/06/2026;GIN-02;Gin Aurore Signature 1 L;16;23,90;382,40;Cave du Marché
+02/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;18;14,31;257,58;Brasserie de la Gare
+03/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;24;58,00;1 392,00;Cave des Côteaux
+03/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;16;39,90;638,40;Épicerie Fine des Halles
+03/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;24;20,43;490,32;Cave du Marché
+03/06/2026;GIN-01;Gin Aurore Signature 75 cl;14;18,50;259,00;Cave des Côteaux
+04/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;15;21,50;322,50;Caviste de l'Arsenal
+04/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;14;15,90;222,60;Cave du Marché
+04/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;2;20,43;40,86;Comptoir des Vignes
+04/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;12;39,90;478,80;Hôtel du Parc
+04/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;3;26,50;79,50;Bistrot des Artistes
+04/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;7;39,90;279,30;Restaurant Le Sémaphore
+04/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;16;39,90;638,40;Restaurant Le Sémaphore
+04/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;18;35,91;646,38;Bistrot des Artistes
+04/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;6;29,90;179,40;Cave des Côteaux
+05/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;6;26,50;159,00;Caviste de l'Arsenal
+05/06/2026;GIN-02;Gin Aurore Signature 1 L;23;23,90;549,70;Bistrot des Artistes
+05/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;19;21,50;408,50;Bistrot des Artistes
+05/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;3;23,85;71,55;Bar L'Éclipse
+06/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;4;22,90;91,60;Bistrot des Artistes
+06/06/2026;GIN-03;Gin Aurore Rosé 70 cl;24;18,90;453,60;Comptoir des Vignes
+06/06/2026;GIN-03;Gin Aurore Rosé 70 cl;2;17,96;35,92;Cave des Côteaux
+06/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;10;15,90;159,00;Bistrot des Artistes
+06/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;20;15,90;318,00;Cave des Côteaux
+06/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;12;58,00;696,00;Caviste de l'Arsenal
+06/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;3;29,90;89,70;Restaurant Le Sémaphore
+06/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;3;26,50;79,50;Restaurant Le Sémaphore
+06/06/2026;GIN-01;Gin Aurore Signature 75 cl;2;18,50;37,00;Cave des Côteaux
+06/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;8;28,41;227,28;Épicerie Fine des Halles
+07/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;7;21,50;150,50;Cave des Côteaux
+07/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;1;15,11;15,11;Brasserie de la Gare
+07/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;2;21,50;43,00;Cave du Marché
+07/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;1;21,76;21,76;Cave du Marché
+07/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;5;21,76;108,80;Épicerie Fine des Halles
+07/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;4;15,90;63,60;Comptoir des Vignes
+07/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;2;55,10;110,20;Cave du Marché
+08/06/2026;GIN-03;Gin Aurore Rosé 70 cl;18;18,90;340,20;Restaurant Le Sémaphore
+08/06/2026;GIN-02;Gin Aurore Signature 1 L;2;23,90;47,80;Bar L'Éclipse
+08/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;5;21,50;107,50;Caviste de l'Arsenal
+08/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;1;39,90;39,90;Caviste de l'Arsenal
+08/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;1;29,90;29,90;Brasserie de la Gare
+08/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;7;22,90;160,30;Brasserie de la Gare
+09/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;10;23,85;238,50;Bistrot des Artistes
+09/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;6;15,11;90,66;Brasserie de la Gare
+09/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;3;52,20;156,60;Comptoir des Vignes
+09/06/2026;GIN-01;Gin Aurore Signature 75 cl;17;16,65;283,05;Restaurant Le Sémaphore
+09/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;9;19,35;174,15;Cave du Marché
+09/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;11;55,10;606,10;Hôtel du Parc
+09/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;14;25,18;352,52;Cave du Marché
+09/06/2026;GIN-02;Gin Aurore Signature 1 L;4;23,90;95,60;Comptoir des Vignes
+09/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;-3;15,90;-47,70;Restaurant Le Sémaphore
+09/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;15;22,90;343,50;Comptoir des Vignes
+09/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;15;21,50;322,50;Bistrot des Artistes
+09/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;5;26,91;134,55;Restaurant Le Sémaphore
+09/06/2026;GIN-01;Gin Aurore Signature 75 cl;11;18,50;203,50;Caviste de l'Arsenal
+10/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;-2;25,18;-50,36;Bar L'Éclipse
+10/06/2026;GIN-03;Gin Aurore Rosé 70 cl;16;17,96;287,36;Caviste de l'Arsenal
+10/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;17;37,91;644,47;Bar L'Éclipse
+10/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;14;21,50;301,00;Cave des Côteaux
+10/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;4;21,76;87,04;Restaurant Le Sémaphore
+10/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;15;22,90;343,50;Bistrot des Artistes
+10/06/2026;GIN-02;Gin Aurore Signature 1 L;16;23,90;382,40;Brasserie de la Gare
+11/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;8;29,90;239,20;Restaurant Le Sémaphore
+11/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;18;39,90;718,20;Bistrot des Artistes
+11/06/2026;GIN-02;Gin Aurore Signature 1 L;24;23,90;573,60;Caviste de l'Arsenal
+11/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;12;52,20;626,40;Bar L'Éclipse
+11/06/2026;GIN-02;Gin Aurore Signature 1 L;20;23,90;478,00;Cave des Côteaux
+11/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;3;39,90;119,70;Caviste de l'Arsenal
+12/06/2026;GIN-02;Gin Aurore Signature 1 L;1;23,90;23,90;Bar L'Éclipse
+12/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;14;26,50;371,00;Bar L'Éclipse
+12/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;14;25,18;352,52;Épicerie Fine des Halles
+12/06/2026;GIN-02;Gin Aurore Signature 1 L;11;23,90;262,90;Hôtel du Parc
+12/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;14;29,90;418,60;Bar L'Éclipse
+12/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;12;21,50;258,00;Brasserie de la Gare
+12/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;9;26,50;238,50;Comptoir des Vignes
+12/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;18;39,90;718,20;Épicerie Fine des Halles
+12/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;19;55,10;1 046,90;Cave des Côteaux
+13/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;12;15,90;190,80;Hôtel du Parc
+13/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;18;52,20;939,60;Hôtel du Parc
+13/06/2026;GIN-03;Gin Aurore Rosé 70 cl;3;17,96;53,88;Cave du Marché
+13/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;23;15,90;365,70;Brasserie de la Gare
+13/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;6;20,43;122,58;Bistrot des Artistes
+13/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;16;14,31;228,96;Bar L'Éclipse
+13/06/2026;GIN-01;Gin Aurore Signature 75 cl;13;18,50;240,50;Cave des Côteaux
+14/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;5;26,50;132,50;Cave du Marché
+14/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;24;26,50;636,00;Cave des Côteaux
+14/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;17;35,91;610,47;Brasserie de la Gare
+14/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;3;28,41;85,23;Cave des Côteaux
+14/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;11;39,90;438,90;Brasserie de la Gare
+14/06/2026;GIN-02;Gin Aurore Signature 1 L;8;22,71;181,68;Hôtel du Parc
+14/06/2026;GIN-01;Gin Aurore Signature 75 cl;13;18,50;240,50;Comptoir des Vignes
+14/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;6;21,50;129,00;Caviste de l'Arsenal
+14/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;6;58,00;348,00;Bar L'Éclipse
+15/06/2026;GIN-02;Gin Aurore Signature 1 L;11;23,90;262,90;Hôtel du Parc
+15/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;6;29,90;179,40;Bar L'Éclipse
+15/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;10;39,90;399,00;Hôtel du Parc
+15/06/2026;GIN-02;Gin Aurore Signature 1 L;-3;23,90;-71,70;Comptoir des Vignes
+15/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;16;15,90;254,40;Caviste de l'Arsenal
+15/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;14;55,10;771,40;Caviste de l'Arsenal
+15/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;10;22,90;229,00;Comptoir des Vignes
+15/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;14;19,35;270,90;Cave des Côteaux
+15/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;3;26,50;79,50;Cave du Marché
+15/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;-3;29,90;-89,70;Bistrot des Artistes
+15/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;14;29,90;418,60;Bar L'Éclipse
+16/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;16;21,50;344,00;Épicerie Fine des Halles
+16/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;22;15,90;349,80;Brasserie de la Gare
+16/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;-1;26,91;-26,91;Brasserie de la Gare
+16/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;8;21,76;174,08;Brasserie de la Gare
+16/06/2026;GIN-01;Gin Aurore Signature 75 cl;8;18,50;148,00;Bistrot des Artistes
+16/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;-6;28,41;-170,46;Restaurant Le Sémaphore
+16/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;24;22,90;549,60;Brasserie de la Gare
+16/06/2026;GIN-02;Gin Aurore Signature 1 L;15;22,71;340,65;Cave des Côteaux
+16/06/2026;GIN-03;Gin Aurore Rosé 70 cl;21;18,90;396,90;Cave des Côteaux
+17/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;21;37,91;796,11;Caviste de l'Arsenal
+17/06/2026;GIN-02;Gin Aurore Signature 1 L;23;23,90;549,70;Comptoir des Vignes
+17/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;10;22,90;229,00;Épicerie Fine des Halles
+17/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;6;58,00;348,00;Restaurant Le Sémaphore
+17/06/2026;GIN-02;Gin Aurore Signature 1 L;4;23,90;95,60;Bar L'Éclipse
+17/06/2026;GIN-01;Gin Aurore Signature 75 cl;21;17,58;369,18;Caviste de l'Arsenal
+17/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;18;25,18;453,24;Brasserie de la Gare
+17/06/2026;GIN-01;Gin Aurore Signature 75 cl;20;18,50;370,00;Comptoir des Vignes
+18/06/2026;GIN-01;Gin Aurore Signature 75 cl;13;16,65;216,45;Cave du Marché
+18/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;5;20,61;103,05;Épicerie Fine des Halles
+18/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;12;26,91;322,92;Caviste de l'Arsenal
+18/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;3;22,90;68,70;Comptoir des Vignes
+18/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;8;21,76;174,08;Comptoir des Vignes
+18/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;7;26,50;185,50;Cave du Marché
+18/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;1;22,90;22,90;Cave du Marché
+18/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;10;21,50;215,00;Hôtel du Parc
+18/06/2026;GIN-01;Gin Aurore Signature 75 cl;14;17,58;246,12;Bar L'Éclipse
+18/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;8;25,18;201,44;Cave des Côteaux
+18/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;14;35,91;502,74;Restaurant Le Sémaphore
+19/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;2;52,20;104,40;Cave des Côteaux
+19/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;18;29,90;538,20;Restaurant Le Sémaphore
+19/06/2026;GIN-02;Gin Aurore Signature 1 L;15;23,90;358,50;Cave des Côteaux
+19/06/2026;GIN-01;Gin Aurore Signature 75 cl;21;18,50;388,50;Caviste de l'Arsenal
+19/06/2026;GIN-01;Gin Aurore Signature 75 cl;1;18,50;18,50;Cave des Côteaux
+19/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;22;28,41;625,02;Bistrot des Artistes
+19/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;17;26,91;457,47;Cave du Marché
+20/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;2;15,90;31,80;Comptoir des Vignes
+20/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;23;29,90;687,70;Épicerie Fine des Halles
+20/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;8;22,90;183,20;Bar L'Éclipse
+20/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;11;55,10;606,10;Cave des Côteaux
+20/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;15;22,90;343,50;Bar L'Éclipse
+20/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;5;58,00;290,00;Bar L'Éclipse
+21/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;3;58,00;174,00;Restaurant Le Sémaphore
+21/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;5;20,61;103,05;Cave des Côteaux
+21/06/2026;GIN-02;Gin Aurore Signature 1 L;2;23,90;47,80;Bistrot des Artistes
+21/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;21;58,00;1 218,00;Bar L'Éclipse
+21/06/2026;GIN-02;Gin Aurore Signature 1 L;7;23,90;167,30;Hôtel du Parc
+21/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;19;15,90;302,10;Bar L'Éclipse
+22/06/2026;GIN-02;Gin Aurore Signature 1 L;9;23,90;215,10;Restaurant Le Sémaphore
+22/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;8;21,50;172,00;Hôtel du Parc
+22/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;21;15,11;317,31;Caviste de l'Arsenal
+22/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;2;26,50;53,00;Brasserie de la Gare
+22/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;-1;15,90;-15,90;Caviste de l'Arsenal
+22/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;11;25,18;276,98;Comptoir des Vignes
+22/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;23;26,50;609,50;Brasserie de la Gare
+22/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;24;26,50;636,00;Cave du Marché
+22/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;5;22,90;114,50;Bar L'Éclipse
+23/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;13;21,50;279,50;Restaurant Le Sémaphore
+23/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;11;28,41;312,51;Cave des Côteaux
+23/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;4;22,90;91,60;Caviste de l'Arsenal
+23/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;23;23,85;548,55;Restaurant Le Sémaphore
+23/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;4;37,91;151,64;Cave des Côteaux
+23/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;4;35,91;143,64;Bar L'Éclipse
+23/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;1;25,18;25,18;Hôtel du Parc
+23/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;10;35,91;359,10;Hôtel du Parc
+23/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;1;26,50;26,50;Hôtel du Parc
+23/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;2;26,50;53,00;Comptoir des Vignes
+24/06/2026;GIN-01;Gin Aurore Signature 75 cl;21;18,50;388,50;Restaurant Le Sémaphore
+24/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;17;26,50;450,50;Hôtel du Parc
+24/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;12;22,90;274,80;Cave du Marché
+24/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;22;22,90;503,80;Restaurant Le Sémaphore
+24/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;12;22,90;274,80;Caviste de l'Arsenal
+24/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;2;19,35;38,70;Bistrot des Artistes
+24/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;9;20,43;183,87;Restaurant Le Sémaphore
+24/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;18;22,90;412,20;Caviste de l'Arsenal
+24/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;19;26,50;503,50;Bar L'Éclipse
+25/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;20;26,50;530,00;Cave des Côteaux
+25/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;8;22,90;183,20;Comptoir des Vignes
+25/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;5;29,90;149,50;Comptoir des Vignes
+25/06/2026;GIN-02;Gin Aurore Signature 1 L;23;21,51;494,73;Caviste de l'Arsenal
+25/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;3;37,91;113,73;Hôtel du Parc
+25/06/2026;GIN-01;Gin Aurore Signature 75 cl;20;16,65;333,00;Comptoir des Vignes
+25/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;1;55,10;55,10;Restaurant Le Sémaphore
+25/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;21;22,90;480,90;Restaurant Le Sémaphore
+26/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;22;39,90;877,80;Hôtel du Parc
+26/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;5;15,11;75,55;Bistrot des Artistes
+26/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;20;26,50;530,00;Hôtel du Parc
+26/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;4;22,90;91,60;Restaurant Le Sémaphore
+26/06/2026;GIN-01;Gin Aurore Signature 75 cl;11;18,50;203,50;Restaurant Le Sémaphore
+26/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;6;22,90;137,40;Cave du Marché
+26/06/2026;GIN-02;Gin Aurore Signature 1 L;4;23,90;95,60;Caviste de l'Arsenal
+26/06/2026;RHU-01L;Rhum Aurore Caraïbes 1 L;8;20,43;163,44;Caviste de l'Arsenal
+27/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;21;15,90;333,90;Bistrot des Artistes
+27/06/2026;GIN-03;Gin Aurore Rosé 70 cl;24;17,96;431,04;Épicerie Fine des Halles
+27/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;7;39,90;279,30;Brasserie de la Gare
+28/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;24;22,90;549,60;Épicerie Fine des Halles
+28/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;18;26,50;477,00;Cave des Côteaux
+28/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;-5;28,41;-142,05;Comptoir des Vignes
+28/06/2026;GIN-03;Gin Aurore Rosé 70 cl;22;18,90;415,80;Brasserie de la Gare
+28/06/2026;GIN-01;Gin Aurore Signature 75 cl;15;18,50;277,50;Brasserie de la Gare
+28/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;10;14,31;143,10;Bistrot des Artistes
+28/06/2026;WHI-12;Whisky Aurore Réserve 12 ans 70 cl;9;26,91;242,19;Bar L'Éclipse
+28/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;8;52,20;417,60;Caviste de l'Arsenal
+29/06/2026;GIN-02;Gin Aurore Signature 1 L;3;23,90;71,70;Hôtel du Parc
+29/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;9;15,90;143,10;Brasserie de la Gare
+29/06/2026;GIN-04;Gin Aurore Élevé en fût 70 cl;9;26,50;238,50;Épicerie Fine des Halles
+29/06/2026;GIN-02;Gin Aurore Signature 1 L;19;22,71;431,49;Bistrot des Artistes
+29/06/2026;GIN-01;Gin Aurore Signature 75 cl;15;18,50;277,50;Bar L'Éclipse
+29/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;6;55,10;330,60;Brasserie de la Gare
+29/06/2026;GIN-09;Coffret Découverte Gins Aurore;8;14,90;119,20;Bar L'Éclipse
+30/06/2026;GIN-01;Gin Aurore Signature 75 cl;19;18,50;351,50;Épicerie Fine des Halles
+30/06/2026;GIN-01;Gin Aurore Signature 75 cl;5;17,58;87,90;Brasserie de la Gare
+30/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;10;58,00;580,00;Bistrot des Artistes
+30/06/2026;RHU-02;Rhum Ambré Aurore Caraïbes 70 cl;14;21,76;304,64;Épicerie Fine des Halles
+30/06/2026;GIN-01;Gin Aurore Signature 75 cl;19;18,50;351,50;Épicerie Fine des Halles
+30/06/2026;RHU-01;Rhum Aurore Caraïbes 70 cl;13;14,31;186,03;Brasserie de la Gare
+30/06/2026;WHI-12L;Whisky Aurore Réserve 12 ans 1 L;4;37,91;151,64;Brasserie de la Gare
+30/06/2026;WHI-18;Whisky Aurore Réserve 18 ans 70 cl;19;58,00;1 102,00;Hôtel du Parc
+TOTAL;;;2573;;67 768,81;

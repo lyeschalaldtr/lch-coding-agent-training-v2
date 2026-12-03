@@ -1,0 +1,16 @@
+sku,brand,category,bottle_ml,abv,launch_date
+AUR-GIN-70,Aurore,gin,700,40.0,2019-03-01
+AUR-GIN-100,Aurore,gin,1000,40.0,2020-09-01
+AUR-GINROSE-70,Aurore,gin,700,37.5,2021-04-01
+AUR-GINROSE-75,Aurore,gin,750,37.5,2022-05-01
+AUR-CASKGIN-70,Aurore,whisky,700,43.0,2023-10-01
+AUR-WHISKY12-70,Aurore Réserve,whisky,700,40.0,2018-11-01
+AUR-WHISKY12-75,Aurore Réserve,whisky,750,40.0,2020-01-01
+AUR-WHISKY12-100,Aurore Réserve,whisky,1000,40.0,2021-09-01
+AUR-WHISKY18-70,Aurore Réserve,whisky,700,43.0,2019-11-01
+AUR-WHISKY18-75,Aurore Réserve,whisky,750,43.0,2022-10-01
+AUR-RHUM-70,Aurore Caraïbes,rum,700,40.0,2020-06-01
+AUR-RHUM-75,Aurore Caraïbes,rum,750,40.0,2021-03-01
+AUR-RHUM-100,Aurore Caraïbes,rum,1000,40.0,2022-02-01
+AUR-RHUMAMBRE-70,Aurore Caraïbes,rum,700,45.0,2022-06-01
+AUR-RHUMAMBRE-75,Aurore Caraïbes,rum,750,45.0,2023-03-01
