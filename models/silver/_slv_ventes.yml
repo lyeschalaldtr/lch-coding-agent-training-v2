@@ -3,7 +3,7 @@ version: 2
 models:
   - name: slv_ventes
     description: >
-      Ventes FR (slv_ventes_fr) et US (slv_ventes_us) réunies, une ligne par ligne de vente, avec le SKU
+      Ventes FR (slv_ventes_fr), US (slv_ventes_us) et MX (slv_ventes_mx, #23) réunies, une ligne par ligne de vente, avec le SKU
       Maison Aurore valide à la date de vente (distributor_sku_mapping.csv). Code inconnu, ou période de
       validité qui ne couvre pas la date : sku = '-1', la ligne est gardée avec ses bouteilles et son montant (#10).
     data_tests:
@@ -15,19 +15,19 @@ models:
           arguments:
             column_name: bottles
             group_by: [distributor_id, sales_month]
-            modeles: [slv_ventes_fr, slv_ventes_us]
+            modeles: [slv_ventes_fr, slv_ventes_us, slv_ventes_mx]
       - memes_totaux_que:
           arguments:
             column_name: net_amount_local
             group_by: [distributor_id, sales_month]
-            modeles: [slv_ventes_fr, slv_ventes_us]
+            modeles: [slv_ventes_fr, slv_ventes_us, slv_ventes_mx]
     columns:
       - name: distributor_id
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['FR', 'US']
+                values: ['FR', 'US', 'MX']
       - name: sales_month
         data_tests: [not_null]
       - name: file_name
@@ -65,6 +65,8 @@ unit_tests:
           - {distributor_id: 'FR', sale_date: '2026-01-31', distributor_product_code: 'GIN-01', bottles: 6}
       - input: ref('slv_ventes_us')
         rows: []
+      - input: ref('slv_ventes_mx')
+        rows: []
       - input: ref('brz_reference__distributor_sku_mapping')
         rows:
           - {distributor_id: 'FR', distributor_product_code: 'GIN-01', sku: 'AUR-GIN-70', valid_from: '2024-01-01',
@@ -83,6 +85,8 @@ unit_tests:
         rows:
           - {distributor_id: 'FR', sale_date: '2026-02-02', distributor_product_code: 'GIN-01', bottles: 6}
       - input: ref('slv_ventes_us')
+        rows: []
+      - input: ref('slv_ventes_mx')
         rows: []
       - input: ref('brz_reference__distributor_sku_mapping')
         rows:
@@ -103,6 +107,8 @@ unit_tests:
       - input: ref('slv_ventes_us')
         rows:
           - {distributor_id: 'US', sale_date: '2026-02-01', distributor_product_code: '710260', bottles: 12}
+      - input: ref('slv_ventes_mx')
+        rows: []
       - input: ref('brz_reference__distributor_sku_mapping')
         rows:
           - {distributor_id: 'US', distributor_product_code: '710260', sku: 'AUR-GIN-75', valid_from: '2026-02-01',
@@ -122,6 +128,8 @@ unit_tests:
       - input: ref('slv_ventes_us')
         rows:
           - {distributor_id: 'US', sale_date: '2026-01-15', distributor_product_code: '710260', bottles: 12}
+      - input: ref('slv_ventes_mx')
+        rows: []
       - input: ref('brz_reference__distributor_sku_mapping')
         rows:
           - {distributor_id: 'US', distributor_product_code: '710260', sku: 'AUR-GIN-75', valid_from: '2026-02-01',
@@ -139,6 +147,8 @@ unit_tests:
           - {distributor_id: 'FR', sale_date: '2025-04-10', distributor_product_code: 'GIN-09', bottles: 4,
              net_amount_local: 239.60}
       - input: ref('slv_ventes_us')
+        rows: []
+      - input: ref('slv_ventes_mx')
         rows: []
       - input: ref('brz_reference__distributor_sku_mapping')
         rows:
@@ -162,6 +172,8 @@ unit_tests:
           - {distributor_id: 'US', sales_month: '2025-04-01', file_name: 'sales_2025_04.json', file_version: 1,
              file_row_number: 1, sale_date: '2025-04-11', distributor_product_code: '720112', bottles: 12,
              net_amount_local: 455.40, currency: 'USD'}
+      - input: ref('slv_ventes_mx')
+        rows: []
       - input: ref('brz_reference__distributor_sku_mapping')
         rows:
           - {distributor_id: 'FR', distributor_product_code: 'GIN-02', sku: 'AUR-GIN-100', valid_from: '2024-01-01',
@@ -176,3 +188,83 @@ unit_tests:
         - {distributor_id: 'US', sales_month: '2025-04-01', file_name: 'sales_2025_04.json', file_version: 1,
            file_row_number: 1, sale_date: '2025-04-11', distributor_product_code: '720112', sku: 'AUR-WHISKY12-75',
            bottles: 12, net_amount_local: 455.40, currency: 'USD'}
+
+  - name: ut_slv_ventes__correspondance_mx
+    description: "#23 - MX GIN-750 vendu le 2026-02-01 : sku AUR-GIN-75"
+    model: slv_ventes
+    given:
+      - input: ref('slv_ventes_fr')
+        rows: []
+      - input: ref('slv_ventes_us')
+        rows: []
+      - input: ref('slv_ventes_mx')
+        rows:
+          - {distributor_id: 'MX', sale_date: '2026-02-01', distributor_product_code: 'GIN-750', bottles: 21}
+      - input: ref('brz_reference__distributor_sku_mapping')
+        rows:
+          - {distributor_id: 'MX', distributor_product_code: 'GIN-750', sku: 'AUR-GIN-75', valid_from: '2026-02-01',
+             valid_to: ''}
+          - {distributor_id: 'MX', distributor_product_code: 'GIN-ROSA-750', sku: 'AUR-GINROSE-75',
+             valid_from: '2025-12-01', valid_to: ''}
+    expect:
+      rows:
+        - {distributor_id: 'MX', distributor_product_code: 'GIN-750', sku: 'AUR-GIN-75'}
+
+  - name: ut_slv_ventes__code_inconnu_mx
+    description: "#23 - MX MUESTRA-50 (échantillon), 10 bouteilles, 2980.00 : sku '-1', ligne gardée avec ses bouteilles et son montant"
+    model: slv_ventes
+    given:
+      - input: ref('slv_ventes_fr')
+        rows: []
+      - input: ref('slv_ventes_us')
+        rows: []
+      - input: ref('slv_ventes_mx')
+        rows:
+          - {distributor_id: 'MX', sale_date: '2026-03-02', distributor_product_code: 'MUESTRA-50', bottles: 10,
+             net_amount_local: 2980.00}
+      - input: ref('brz_reference__distributor_sku_mapping')
+        rows:
+          - {distributor_id: 'MX', distributor_product_code: 'GIN-750', sku: 'AUR-GIN-75', valid_from: '2026-02-01',
+             valid_to: ''}
+    expect:
+      rows:
+        - {distributor_id: 'MX', distributor_product_code: 'MUESTRA-50', sku: '-1', bottles: 10, net_amount_local: 2980.00}
+
+  - name: ut_slv_ventes__union_fr_us_mx
+    description: "#23 - une vente FR, une US et une MX : même jeu de colonnes, distributor_id renseigné"
+    model: slv_ventes
+    given:
+      - input: ref('slv_ventes_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2026-01-01', file_name: 'ventes_2026-01_v1.csv', file_version: 1,
+             file_row_number: 1, sale_date: '2026-01-10', distributor_product_code: 'GIN-02', bottles: 6,
+             net_amount_local: 179.40, currency: 'EUR'}
+      - input: ref('slv_ventes_us')
+        rows:
+          - {distributor_id: 'US', sales_month: '2026-01-01', file_name: 'SELLOUT_01_2026.csv', file_version: 1,
+             file_row_number: 1, sale_date: '2026-01-11', distributor_product_code: '720112', bottles: 12,
+             net_amount_local: 455.40, currency: 'USD'}
+      - input: ref('slv_ventes_mx')
+        rows:
+          - {distributor_id: 'MX', sales_month: '2026-01-01', file_name: 'ventas_2026-01.jsonl', file_version: 1,
+             file_row_number: 1, sale_date: '2026-01-01', distributor_product_code: 'RON-AMB-750', bottles: 21,
+             net_amount_local: 9034.20, currency: 'MXN'}
+      - input: ref('brz_reference__distributor_sku_mapping')
+        rows:
+          - {distributor_id: 'FR', distributor_product_code: 'GIN-02', sku: 'AUR-GIN-100', valid_from: '2024-01-01',
+             valid_to: ''}
+          - {distributor_id: 'US', distributor_product_code: '720112', sku: 'AUR-WHISKY12-75',
+             valid_from: '2024-01-01', valid_to: ''}
+          - {distributor_id: 'MX', distributor_product_code: 'RON-AMB-750', sku: 'AUR-RHUMAMBRE-75',
+             valid_from: '2025-12-01', valid_to: ''}
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2026-01-01', file_name: 'ventes_2026-01_v1.csv', file_version: 1,
+           file_row_number: 1, sale_date: '2026-01-10', distributor_product_code: 'GIN-02', sku: 'AUR-GIN-100',
+           bottles: 6, net_amount_local: 179.40, currency: 'EUR'}
+        - {distributor_id: 'US', sales_month: '2026-01-01', file_name: 'SELLOUT_01_2026.csv', file_version: 1,
+           file_row_number: 1, sale_date: '2026-01-11', distributor_product_code: '720112', sku: 'AUR-WHISKY12-75',
+           bottles: 12, net_amount_local: 455.40, currency: 'USD'}
+        - {distributor_id: 'MX', sales_month: '2026-01-01', file_name: 'ventas_2026-01.jsonl', file_version: 1,
+           file_row_number: 1, sale_date: '2026-01-01', distributor_product_code: 'RON-AMB-750',
+           sku: 'AUR-RHUMAMBRE-75', bottles: 21, net_amount_local: 9034.20, currency: 'MXN'}
