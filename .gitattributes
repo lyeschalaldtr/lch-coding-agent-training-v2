@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+# Fichiers bruts : octets intacts (fins de ligne et encodage font partie de l'exploration).
+data/** -text
