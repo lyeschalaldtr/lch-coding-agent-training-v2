@@ -1,6 +1,6 @@
 # 0011 — Matérialiser le gold en tables
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #13 (vaut aussi pour #12)
 

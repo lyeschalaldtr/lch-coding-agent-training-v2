@@ -1,6 +1,6 @@
 # 0010 — Tolérance du rapprochement : 0,5 % sur les bouteilles OU sur le montant
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #13 (la fiabilité est reprise par #12)
 
