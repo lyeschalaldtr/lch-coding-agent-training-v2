@@ -74,23 +74,33 @@ def check_git(c: str) -> None:
             deny("git push forcé interdit.")
         if re.search(r"\b(main|master)\b", seg):
             deny("push direct sur main interdit : passez par une pull request.")
-        if not re.search(r"\bgit\s+push\s+(-\S+\s+)*\S+\s+\S", seg) and current_branch() in ("main", "master"):
-            deny("push direct sur main interdit : passez par une pull request.")
+        # Depuis main, aucun push, quels que soient les arguments (`git push origin HEAD` compris).
+        if current_branch() in ("main", "master"):
+            deny("aucun push depuis main : créez la branche de l'item (skill commit-and-pr).")
     if re.search(r"\bgit\s+(commit|merge|rebase|cherry-pick)\b", c) and current_branch() in ("main", "master"):
         deny("aucun commit ni merge sur main : créez la branche de l'item (skill commit-and-pr).")
 
 
+def last_verdict_approved(bodies) -> bool:
+    """Seul le DERNIER verdict compte : un « À CORRIGER » postérieur annule un « APPROUVÉ »."""
+    verdicts = [b for b in bodies if re.match(r"\s*## Verdict reviewer : ", b)]
+    return bool(verdicts) and bool(re.match(r"\s*## Verdict reviewer : APPROUVÉ", verdicts[-1]))
+
+
 def check_pr_merge(c: str) -> None:
-    m = re.search(r"\bgh(\.exe)?\"?\s+pr\s+merge\b(\s+(\d+))?", c)
+    m = re.search(r"\bgh(\.exe)?\"?\s+pr\s+merge\b([^|;&\n]*)", c)
     if not m:
         return
-    args = ["pr", "view"] + ([m.group(3)] if m.group(3) else []) + ["--json", "comments", "--jq", ".comments[].body"]
+    # Numéro de PR où qu'il soit parmi les arguments (`gh pr merge --squash 6`).
+    num = re.search(r"(?:^|\s)#?(\d+)(?=\s|$)", m.group(2))
+    args = ["pr", "view"] + ([num.group(1)] if num else []) + ["--json", "comments"]
     try:
-        out = subprocess.run([GH] + args, cwd=PROJ, capture_output=True, text=True, timeout=30).stdout
+        r = subprocess.run([GH] + args, cwd=PROJ, capture_output=True, encoding="utf-8", timeout=30)
+        comments = json.loads(r.stdout or "{}").get("comments", [])
     except Exception as exc:  # gh indisponible : on refuse plutôt que de laisser passer
         deny(f"impossible de vérifier le verdict du relecteur ({exc}).")
-    if not re.search(r"^## Verdict reviewer : APPROUVÉ", out, re.MULTILINE):
-        deny("pas de merge sans un commentaire « ## Verdict reviewer : APPROUVÉ » sur la PR (agent reviewer, défi 7).")
+    if not last_verdict_approved([c_.get("body", "") for c_ in comments]):
+        deny("pas de merge sans que le DERNIER verdict posté sur la PR soit « ## Verdict reviewer : APPROUVÉ » (agent reviewer, défi 7).")
 
 
 def consume_full_build_token() -> bool:
@@ -133,13 +143,20 @@ def check_dbt(c: str) -> None:
 
 def check_reviewer(c: str) -> None:
     """Liste blanche du relecteur (défi 7) : il lit, il ne modifie rien."""
+    # L'exécutable est ANCRÉ en tête de commande : soit son nom seul, soit un chemin sans espace,
+    # soit un chemin entre guillemets. `touch x gh issue view 5` ne passe donc pas.
+    def exe(name: str) -> str:
+        return rf"^(?:\"[^\"]*[\\/]{name}(?:\.exe)?\"|(?:[^\s\"]*[\\/])?{name}(?:\.exe)?)\s+"
+
     allowed = [
-        r"(\"?[^\"]*gh(\.exe)?\"?)\s+(issue\s+view|issue\s+list|pr\s+(view|diff|checks|list)|project\s+item-list)\b",
-        r"git\s+(log|diff|show|status|branch|rev-parse|ls-files)\b",
-        r"(\"?[^\"]*dbt(\.exe)?\"?)\s+(test|compile|ls|list|parse|show)\b",
-        r"(\"?[^\"]*sqlfluff(\.exe)?\"?)\s+lint\b",
+        exe("gh") + r"(issue\s+(view|list)|pr\s+(view|diff|checks|list)|project\s+item-list)\b",
+        r"^git\s+(log|diff|show|status|rev-parse|ls-files)\b",
+        r"^git\s+branch((\s+(--list|-a|-r|-v|-vv|--show-current|--contains|--merged|--no-merged))(\s+[\w./-]+)?)*\s*$",
+        exe("dbt") + r"(test|compile|ls|list|parse|show)\b",
+        exe("sqlfluff") + r"lint\b",
+        exe("python") + r"tests[\\/]harness[\\/]test_guard\.py\s*$",
     ]
-    if re.search(r"(;|&&|\|\||`|\$\(|>|<)", c):
+    if re.search(r"(;|&&|\|\||`|\$\(|>|<|\n)", c):
         deny("relecteur : enchaînements et redirections interdits.")
     parts = [p.strip() for p in c.split("|")]
     if not any(re.match(a, parts[0]) for a in allowed):
@@ -147,8 +164,8 @@ def check_reviewer(c: str) -> None:
     for p in parts[1:]:
         if not re.match(r"(head|tail|grep|wc|sort|uniq)\b", p):
             deny("relecteur : seuls head, tail, grep, wc, sort, uniq sont permis après un pipe.")
-    if "--store-failures" in c:
-        deny("relecteur : --store-failures écrit des tables.")
+    if re.search(r"(--output\b|\s-o\b|--store-failures|--inline)", c):
+        deny("relecteur : --output / -o / --store-failures / --inline écrivent ou exécutent du SQL libre.")
 
 
 def main() -> None:
