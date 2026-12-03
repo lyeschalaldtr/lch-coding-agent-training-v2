@@ -1,6 +1,6 @@
 # 0004 — Charger les fichiers de landing dans Snowflake
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #7
 

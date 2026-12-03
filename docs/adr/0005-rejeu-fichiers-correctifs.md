@@ -1,6 +1,6 @@
 # 0005 — Rejouer un fichier correctif
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #7
 
