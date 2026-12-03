@@ -30,7 +30,7 @@ Restent à fixer : la formule exacte, la borne, et les cas où le rapport n'est 
 
 ## Décision
 
-Option C. Pour chaque mesure, `écart = abs(calculé - déclaré) / déclaré`, calculé sans arrondi intermédiaire. Le mois est **fiable** si l'écart des bouteilles **et** celui du montant sont **inférieurs ou égaux à 0,5 %** (« plus de 0,5 % » rend non fiable : exactement 0,5 % reste fiable). Le seuil (0,5) est une variable du projet (`tolerance_rapprochement_pct`), pas une valeur codée dans le modèle.
+Option C. Pour chaque mesure, `écart = abs(calculé - déclaré) / déclaré`, calculé sans arrondi intermédiaire. Le mois est **fiable** si l'écart des bouteilles **et** celui du montant sont **inférieurs ou égaux à 0,5 %** (« plus de 0,5 % » rend non fiable : exactement 0,5 % reste fiable). Le seuil (0,5) est une variable du projet (`tolerance_rapprochement_pct`), pas une valeur codée dans le modèle. La macro `dans_la_tolerance` l'écrit sans division, `abs(calculé - déclaré) * 100 <= seuil * abs(déclaré)` : c'est la même règle pour un déclaré positif, et elle donne directement le cas du déclaré nul ci-dessous.
 
 Cas non calculables :
 - **total déclaré absent** (pas de ligne `TOTAL`, pas de `.ctl`) : non fiable ; le mois reste dans `file_reconciliation` avec les colonnes déclarées vides ;

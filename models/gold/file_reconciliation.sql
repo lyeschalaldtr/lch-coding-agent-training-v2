@@ -61,6 +61,7 @@ totaux_declares as (
 ),
 
 -- un mois présent d'un seul côté reste une ligne : sans total déclaré, ou sans vente (calculé à 0)
+-- jointure sans file_version : ventes et totaux retiennent la même version en silver (ADR 0005)
 rapprochement as (
     select
         totaux_declares.declared_bottles,

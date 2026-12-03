@@ -30,4 +30,4 @@ Option B : le gold est matérialisé en tables reconstruites à chaque exécutio
 
 - Positives : `+materialized: table` sur `models/gold/` dans `dbt_project.yml`, une seule ligne ; toutes les couches suivent la même règle.
 - Négatives / ce que ça rend plus difficile : un changement en amont n'est visible qu'après reconstruction (`dbt build --select <modèle>+`).
-- À vérifier : deux exécutions de suite donnent les mêmes chiffres (tests fonctionnels #12 et #13).
+- À vérifier : deux exécutions de suite donnent les mêmes chiffres (critère et test fonctionnel de #12, condition de fin de l'epic Gold #4).
