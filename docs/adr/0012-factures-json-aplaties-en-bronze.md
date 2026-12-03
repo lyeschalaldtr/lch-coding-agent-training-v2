@@ -36,5 +36,6 @@ Option A (choisie par l'utilisateur) : les factures sont aplaties en bronze, une
 
 - Positives : `slv_ventes_mx` suit le modèle de `slv_ventes_us` (date, type de ligne, signe, devise) ; l'ajout à `slv_ventes` et à `file_reconciliation` est une union de plus.
 - Négatives / ce que ça rend plus difficile : la clé d'une ligne bronze MX est `file_name || file_row_number || line_number` ; une facture sans `lineas` donne une ligne aux colonnes produit vides (`outer => true`), que les tests `not_null` du silver font échouer plutôt que de la perdre.
+- En silver, `slv_ventes_mx.file_row_number` est le rang de la ligne de vente dans le fichier (par facture, puis par produit) : `slv_ventes` garde son grain `distributor_id || file_name || file_row_number` et les mêmes colonnes pour les trois distributeurs ; la facture d'origine se retrouve en bronze par ce même ordre.
 - Règle d'interprétation de l'ADR 0002 : `lateral flatten` sur une colonne de la même ligne n'est pas une jointure entre sources ; il est permis en bronze pour une source imbriquée.
 - À vérifier : test `rapprochement_lignes_fichiers` sur `brz_dist_mx__ventes_stage` (factures = lignes physiques) ; 1 654 lignes dans `brz_dist_mx__ventes` ; test fonctionnel : bouteilles nettes MX = `control` sur les 6 mois.
