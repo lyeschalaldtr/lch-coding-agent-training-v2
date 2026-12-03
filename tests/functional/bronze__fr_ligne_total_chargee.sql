@@ -1,4 +1,4 @@
--- #7 : la ligne TOTAL;;;2701;;72 452,30; de ventes_2025-01_v1.csv est chargée telle quelle, en texte,
+-- #7 : la ligne TOTAL;;;3556;;98 202,15; de ventes_2025-01_v1.csv est chargée telle quelle, en texte,
 -- et chaque fichier FR garde exactement une ligne TOTAL, en dernière position.
 with totaux as (
     select
@@ -22,7 +22,7 @@ final as (
     where
         nb_total != 1
         or rang_total != rang_max
-        or (file_name = 'ventes_2025-01_v1.csv' and valeurs_total != '2701;72 452,30')
+        or (file_name = 'ventes_2025-01_v1.csv' and valeurs_total != '3556;98 202,15')
 )
 
 select
