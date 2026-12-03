@@ -7,3 +7,4 @@ profiles.yml
 .claude/full-build.ok
 .claude/settings.local.json
 __pycache__/
+.review/

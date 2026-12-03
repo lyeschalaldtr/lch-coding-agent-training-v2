@@ -173,54 +173,9 @@ def check_dbt(c: str) -> None:
             )
 
 
-REVIEWER_SUBCOMMANDS = {
-    "gh": {("issue", "view"), ("issue", "list"), ("pr", "view"), ("pr", "diff"), ("pr", "checks"), ("pr", "list"), ("project", "item-list")},
-    "git": {("log",), ("diff",), ("show",), ("status",), ("rev-parse",), ("ls-files",), ("branch",)},
-    "dbt": {("test",), ("compile",), ("ls",), ("list",), ("parse",), ("show",)},
-    "sqlfluff": {("lint",)},
-    "python": {("tests/harness/test_guard.py",)},
-}
-# Emplacements admis pour chaque exécutable : nom nu (PATH) ou chemin connu, jamais un exécutable posé ailleurs.
-REVIEWER_EXES = {
-    "gh": r"(gh|.*/github cli/gh\.exe)",
-    "git": r"git(\.exe)?",
-    "dbt": r"(dbt|(\./)?\.venv/scripts/dbt(\.exe)?)",
-    "sqlfluff": r"(sqlfluff|(\./)?\.venv/scripts/sqlfluff(\.exe)?)",
-    "python": r"((\./)?\.venv/scripts/python(\.exe)?)",
-}
-# Tout argument qui écrit un fichier, exécute du SQL libre ou un programme externe.
-# git accepte les options longues abrégées (`--outp=`) : tout `--o…` est refusé, sauf `--oneline` (git)
-# et `--owner` (gh, qui n'accepte pas d'abréviation) ;
-# un `-o` court peut être collé à d'autres lettres ou au nom du fichier (`-vo`, `-ozz.txt`).
-REVIEWER_BAD_ARG = re.compile(
-    r"(output|write|store-failures|inline|target-path|log-path|ext-diff|textconv|exec|^--o(?!neline$|wner(=|$))|^-[a-z]*o)", re.IGNORECASE
-)
-GIT_BRANCH_READ = {"--list", "-a", "-r", "-v", "-vv", "--show-current"}
-
-
-def check_reviewer(c: str) -> None:
-    """Liste blanche du relecteur (défi 7) : une seule commande, analysée argument par argument."""
-    skeleton = re.sub(r"'[^']*'|\"[^\"]*\"", "Q", c)  # le contenu entre guillemets (ex. filtre --jq) n'est pas du shell
-    if re.search(r"(;|&|\||`|\$\(|>|<|\n)", skeleton):
-        deny("relecteur : une seule commande, sans pipe, enchaînement ni redirection (utilisez Grep / Read pour filtrer).")
-    toks = tokens_of(c)
-    if not toks:
-        deny("relecteur : commande vide.")
-    exe0 = toks[0].replace("\\", "/").lower()
-    name = next((n for n, pat in REVIEWER_EXES.items() if re.fullmatch(pat, exe0)), None)
-    if not name:
-        deny(f"relecteur en lecture seule : exécutable « {toks[0]} » hors liste blanche.")
-    args = [t.replace("\\", "/") for t in toks[1:]]
-    width = 2 if name == "gh" else 1
-    if tuple(args[:width]) not in REVIEWER_SUBCOMMANDS[name]:
-        deny(f"relecteur en lecture seule : « {name} {' '.join(args[:width])} » hors liste blanche.")
-    if name == "python" and len(args) != 1:
-        deny("relecteur : tests/harness/test_guard.py se lance sans argument.")
-    if name == "git" and args[0] == "branch" and not set(args[1:]) <= GIT_BRANCH_READ:
-        deny("relecteur : git branch seulement en lecture (--show-current, -a, -r, -v, -vv, --list), sans nom de branche.")
-    bad = [a for a in args if REVIEWER_BAD_ARG.search(a)]
-    if bad:
-        deny(f"relecteur : argument refusé (écriture de fichier ou exécution libre) : {bad[0]}")
+# Le relecteur n'a que Read / Grep / Glob (.claude/agents/reviewer.md) : sa lecture seule tient par construction.
+# Filet de sécurité si une ancienne définition de l'agent est encore chargée : tout autre outil lui est refusé.
+REVIEWER_TOOLS = {"Read", "Grep", "Glob"}
 
 
 def main() -> None:
@@ -229,13 +184,16 @@ def main() -> None:
     tool = data.get("tool_name", "")
     ti = data.get("tool_input") or {}
 
+    if data.get("agent_type") == "reviewer" and tool not in REVIEWER_TOOLS:
+        deny(f"le relecteur est en lecture seule : outil {tool} refusé (seuls Read, Grep, Glob).")
+
     if tool in ("Bash", "PowerShell"):
         c = ti.get("command", "")
         low = c.lower()
-        check_paths([c])
-        check_globbed_paths(tokens_of(c), Path(data.get("cwd") or PROJ))
-        if data.get("agent_type") == "reviewer" or "--reviewer" in sys.argv:
-            check_reviewer(c)
+        toks = tokens_of(c)
+        # Le texte brut, puis les jetons tels que le shell les verra (`"tr""ainer/"` → `trainer/`).
+        check_paths([c, " ".join(toks)])
+        check_globbed_paths(toks, Path(data.get("cwd") or PROJ))
         for pattern in DESTRUCTIVE_SQL:
             if re.search(pattern, low):
                 deny("commande SQL destructrice (drop / truncate / delete). Demandez à l'utilisateur.")

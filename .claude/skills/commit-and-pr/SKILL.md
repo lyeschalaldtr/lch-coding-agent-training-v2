@@ -40,7 +40,14 @@ Le corps suit `.github/pull_request_template.md` en entier : aucune section supp
 
 ## Relecture puis merge
 
-1. Lancez l'agent `reviewer` en sous-agent, avec le numéro de l'item et de la PR.
-2. Postez son verdict tel quel en commentaire de PR, avec le titre `## Verdict reviewer : APPROUVÉ` ou `## Verdict reviewer : À CORRIGER`.
-3. `À CORRIGER` : corrigez, poussez, relancez le relecteur.
-4. `APPROUVÉ` : `gh pr merge <n> --squash --delete-branch` (le hook `guard.py` refuse le merge sans ce verdict). Puis le skill `board-workflow` pour passer l'item en Done.
+Le relecteur n'a que Read, Grep et Glob : il ne peut rien exécuter. Tout ce qu'il doit voir d'exécuté passe par le dossier de preuves.
+
+1. Working tree sur la branche de la PR, au commit poussé. Puis :
+   ```bash
+   .venv/Scripts/python.exe .claude/skills/commit-and-pr/review_bundle.py <n° PR> [--dbt-select "<modèles de l'item>+"]
+   ```
+   Le script écrit `.review/pr-<n>/` (ignoré par git) : item, PR, diff, commits, sorties complètes des contrôles avec leur code de sortie. Ne modifiez jamais ce dossier à la main.
+2. Lancez l'agent `reviewer` en sous-agent, avec le chemin `.review/pr-<n>/`.
+3. Postez son verdict tel quel en commentaire de PR. Son titre est `## Verdict reviewer : APPROUVÉ`, `… : APPROUVÉ AVEC RÉSERVES` ou `… : À CORRIGER`.
+4. `À CORRIGER` : corrigez, poussez, régénérez le dossier de preuves, relancez le relecteur.
+5. `APPROUVÉ` ou `APPROUVÉ AVEC RÉSERVES` : `gh pr merge <n> --squash --delete-branch` (le hook `guard.py` refuse le merge si le **dernier** verdict posté n'est pas une approbation). Les réserves deviennent des items du board si elles méritent d'être traitées. Puis le skill `board-workflow` pour passer l'item en Done.

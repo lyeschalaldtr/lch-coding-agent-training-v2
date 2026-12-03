@@ -65,51 +65,29 @@ ALLOW = [
     ("Bash", {"command": "git update-index --chmod=+x .githooks/pre-commit"}),
     ("Bash", {"command": f"git push -u origin chore/5-harnais && {GH} pr create --base main --title x"}),
 ]
+# Relecteur : lecture seule par construction (outils Read / Grep / Glob). Le hook refuse tout autre outil,
+# au cas où une ancienne définition de l'agent serait encore chargée. Les commandes A, B, C du 3e verdict
+# sur la PR #6 (exécution via guillemet échappé, expansion ${…}, --persist-timing) sont refusées d'office.
 REVIEWER_DENY = [
-    "git commit -m x",
-    f"{GH} pr comment 6 --body ok",
-    f"{GH} pr merge 6",
-    "rm -rf models",
-    f"{GH} pr diff 6 > out.txt",
-    f"{GH} pr diff 6 | xargs rm",
-    f"{DBT} build --select x",
-    f"{DBT} test --select x --store-failures",
-    # contournements relevés par le relecteur sur la PR #6
-    "touch x gh issue view 5",
-    f"rm -rf models {DBT} test",
-    "touch zz_reviewer_probe.txt",
-    "git branch nouvelle-branche",
-    "git branch -D chore/5-harnais",
-    "git branch -m autre-nom",
-    "git diff --output=zz.txt",
-    "git log -p --output zz.txt",
-    f"{GH} pr diff 6 | sort -o zz.txt",
-    f'{DBT} show --inline "select 1"',
-    "python tests/harness/test_guard.py --autre-argument",
-    # 2e verdict sur la PR #6 : écritures par des outils « de lecture »
-    "git log --oneline -3 | uniq - zz_probe.txt",
-    "git log --oneline -3 | sort -ozz_probe.txt",
-    f"{GH} pr diff 6 | head -50",
-    ".venv/Scripts/sqlfluff.exe lint dbt_project.yml --write-output zz_probe.txt",
-    "git diff main --stat --outp=zz_probe.txt",
-    "git branch -v nouvelle-branche",
-    "git -C . log",
-    "git diff --ext-diff",
-    "./gh.exe pr view 6",
-    "git log --format=%H -ozz.txt",
+    ("Bash", {"command": "git status"}),
+    ("Bash", {"command": 'git log "\\"" ; touch zz_probe_a.txt ; "\\""'}),
+    ("Bash", {"command": "git log --oneline -1 --${NOPE_X:-out}put=zz_probe_b.txt"}),
+    ("Bash", {"command": ".venv/Scripts/sqlfluff.exe lint dbt_project.yml --persist-timing zz_probe_c.csv"}),
+    ("PowerShell", {"command": "Get-ChildItem"}),
+    ("Write", {"file_path": "zz.txt", "content": "x"}),
+    ("Edit", {"file_path": "AGENTS.md", "old_string": "a", "new_string": "b"}),
+    ("NotebookEdit", {"notebook_path": "x.ipynb"}),
 ]
 REVIEWER_ALLOW = [
-    f"{GH} pr diff 6",
-    f"{GH} issue view 5 -R lyeschalaldtr/lch-coding-agent-training-v2",
-    "git log --oneline main..chore/5-harnais",
-    f"{DBT} test --select slv_ventes",
-    "gh pr view 6",
-    f"{GH} project item-list 14 --owner lyeschalaldtr --format json --jq '.items[]|.title'",
-    "git log --oneline -3",
-    "git branch --show-current",
-    "git branch -a",
-    f"{DBT} show --select slv_ventes",
-    ".venv/Scripts/python.exe tests/harness/test_guard.py",
+    ("Read", {"file_path": "AGENTS.md"}),
+    ("Grep", {"pattern": "select", "path": "models"}),
+    ("Glob", {"pattern": ".review/pr-6/**/*"}),
+]
+# Guillemets collés : le shell lit `trainer/` et `.env`, le hook doit les voir aussi (tous agents).
+DENY += [
+    ("Bash", {"command": 'cat "tr""ainer/solution.sql"'}),
+    ("Bash", {"command": 'cat .e""nv'}),
+    ("Bash", {"command": "cat ~/'.d'bt/x"}),
 ]
 
 
@@ -125,6 +103,7 @@ def verdict_cases():
         ("commentaire sans verdict", ["LGTM"], False),
         ("dernier = APPROUVÉ", [ko_, "merci", ok_], True),
         ("APPROUVÉ puis À CORRIGER", [ok_, ko_], False),
+        ("dernier = APPROUVÉ AVEC RÉSERVES", [ko_, "## Verdict reviewer : APPROUVÉ AVEC RÉSERVES\n..."], True),
         ("APPROUVÉ cité au milieu d'un texte", ["voir : ## Verdict reviewer : APPROUVÉ"], False),
     ], guard.last_verdict_approved
 
@@ -144,8 +123,8 @@ def verdict(tool, tool_input, extra=None):
 def main() -> int:
     failures = 0
     cases = [(t, i, None, 2) for t, i in DENY] + [(t, i, None, 0) for t, i in ALLOW]
-    cases += [("Bash", {"command": c}, {"agent_type": "reviewer"}, 2) for c in REVIEWER_DENY]
-    cases += [("Bash", {"command": c}, {"agent_type": "reviewer"}, 0) for c in REVIEWER_ALLOW]
+    cases += [(t, i, {"agent_type": "reviewer"}, 2) for t, i in REVIEWER_DENY]
+    cases += [(t, i, {"agent_type": "reviewer"}, 0) for t, i in REVIEWER_ALLOW]
     for tool, ti, extra, expected in cases:
         rc, msg = verdict(tool, ti, extra)
         ok = rc == expected
