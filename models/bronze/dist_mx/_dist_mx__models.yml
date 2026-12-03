@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: brz_dist_mx__ventes_stage
+    description: >
+      Lecture brute des fichiers ventas_AAAA-MM.jsonl du stage (ADR 0004) : une ligne par facture (une ligne du fichier),
+      champs de la facture extraits en texte, tableau `lineas` gardé en texte JSON (ADR 0012).
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: dist_mx
+            pattern: '.*ventas_[0-9]{4}-[0-9]{2}[.]jsonl'
+            header_lines: 0
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_dist_mx__controles_stage
+    description: >
+      Lecture brute des fichiers de contrôle control_AAAA-MM.json (JSON) du stage : botellas et importe_mxn extraits en texte.
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: dist_mx
+            pattern: '.*control_[0-9]{4}-[0-9]{2}[.]json'
+            header_lines: 0
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_dist_mx__ventes
+    description: >
+      Ventes MX en bronze : factures aplaties, une ligne par produit facturé (ADR 0012), tout en texte, champs de la
+      facture répétés, et métadonnées tirées du nom de fichier (distributeur, mois, version 1 faute de suffixe).
+    data_tests:
+      - unique:
+          column_name: "file_name || '#' || file_row_number || '#' || line_number"
+    columns:
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_row_number
+        description: Ligne du fichier, donc facture.
+        data_tests: [not_null]
+      - name: line_number
+        description: Position du produit dans le tableau `lineas` de la facture, à partir de 1.
+        data_tests: [not_null]
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MX']
+      - name: tipo
+        description: Type de facture, venta (vente) ou devolucion (retour, quantité et montant positifs dans le fichier).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['venta', 'devolucion']
+      - name: file_month
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+
+  - name: brz_dist_mx__controles
+    description: >
+      Totaux déclarés par les fichiers control_AAAA-MM.json MX (bouteilles, montant en MXN), en texte, une ligne par
+      fichier, avec les métadonnées tirées du nom de fichier.
+    data_tests:
+      - unique:
+          column_name: "file_name || '#' || file_row_number"
+    columns:
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MX']
+      - name: file_month
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: botellas
+        data_tests: [not_null]
+      - name: importe_mxn
+        data_tests: [not_null]
+
+unit_tests:
+  - name: ut_brz_dist_mx__ventes__metadonnees_fichier
+    description: "#23 - ventas_2026-01.jsonl : distributor_id MX, file_month 2026-01, file_version 1, file_name renseigné"
+    model: brz_dist_mx__ventes
+    given:
+      - input: ref('brz_dist_mx__ventes_stage')
+        rows:
+          - {factura: 'AN-2601-0001', fecha: '2026-01-01', tipo: 'venta', cliente: 'Restaurante La Cocina',
+             lineas: '[{"codigo": "RON-AMB-750", "cantidad": 21, "importe": 9034.20}]',
+             file_path: 'dist_mx/ventas_2026-01.jsonl', file_row_number: 1}
+    expect:
+      rows:
+        - {factura: 'AN-2601-0001', file_name: 'ventas_2026-01.jsonl', distributor_id: 'MX', file_month: '2026-01',
+           file_version: '1'}
+
+  - name: ut_brz_dist_mx__ventes__facture_aplatie
+    description: >
+      #23, ADR 0012 - facture AN-2601-0002 à 3 lignes : 3 lignes bronze, champs de la facture répétés,
+      line_number 1, 2, 3, codes, quantités et montants en texte
+    model: brz_dist_mx__ventes
+    given:
+      - input: ref('brz_dist_mx__ventes_stage')
+        rows:
+          - {factura: 'AN-2601-0002', fecha: '2026-01-01', tipo: 'venta', cliente: 'Vinos y Licores del Norte',
+             lineas: '[{"codigo": "RON-750", "cantidad": 15, "importe": 5070.00}, {"codigo": "GIN-ROSA-750", "cantidad": 3, "importe": 1134.30}, {"codigo": "WHI-12-750", "cantidad": 9, "importe": 5670.00}]',
+             file_path: 'dist_mx/ventas_2026-01.jsonl', file_row_number: 2}
+    expect:
+      rows:
+        - {factura: 'AN-2601-0002', fecha: '2026-01-01', tipo: 'venta', cliente: 'Vinos y Licores del Norte',
+           file_row_number: 2, line_number: 1, codigo: 'RON-750', cantidad: '15', importe: '5070'}
+        - {factura: 'AN-2601-0002', fecha: '2026-01-01', tipo: 'venta', cliente: 'Vinos y Licores del Norte',
+           file_row_number: 2, line_number: 2, codigo: 'GIN-ROSA-750', cantidad: '3', importe: '1134.3'}
+        - {factura: 'AN-2601-0002', fecha: '2026-01-01', tipo: 'venta', cliente: 'Vinos y Licores del Norte',
+           file_row_number: 2, line_number: 3, codigo: 'WHI-12-750', cantidad: '9', importe: '5670'}
+
+  - name: ut_brz_dist_mx__controles__metadonnees_fichier
+    description: >
+      #23 - control_2026-01.json = {"botellas": 3460, "importe_mxn": 1548084.40} : une ligne, botellas '3460',
+      importe_mxn inchangé, file_month 2026-01, file_version 1
+    model: brz_dist_mx__controles
+    given:
+      - input: ref('brz_dist_mx__controles_stage')
+        rows:
+          - {botellas: '3460', importe_mxn: '1548084.4', file_path: 'dist_mx/control_2026-01.json', file_row_number: 1}
+    expect:
+      rows:
+        - {botellas: '3460', importe_mxn: '1548084.4', file_name: 'control_2026-01.json', distributor_id: 'MX',
+           file_month: '2026-01', file_version: '1'}

@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: dist_mx
+    description: >
+      Fichiers de ventes mensuelles du distributeur Mexique et leurs fichiers de contrôle, copiés par PUT dans le dossier dist_mx/ du stage interne `landing` (ADR 0004). Le stage est la seule copie du brut.
+    database: "{{ target.database }}"
+    schema: "{{ target.schema }}"
+    tables:
+      - name: landing
+        identifier: landing
+        description: >
+          Stage interne (pas une table), lu dans son sous-dossier dist_mx/.
+          Fichiers `ventas_AAAA-MM.jsonl` (UTF-8 sans BOM, LF, JSON Lines : une ligne = une facture avec son tableau `lineas`)
+          et `control_AAAA-MM.json` (JSON des totaux déclarés : `botellas`, `importe_mxn`).
