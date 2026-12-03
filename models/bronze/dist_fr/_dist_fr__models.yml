@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: brz_dist_fr__ventes_stage
+    description: >
+      Lecture brute des fichiers ventes_AAAA-MM_vN.csv du stage (ADR 0004) : 7 colonnes en texte, BOM retiré, ligne TOTAL comprise.
+    data_tests:
+      - rapprochement_lignes_fichiers:
+          arguments:
+            folder: dist_fr
+            pattern: '.*ventes_[0-9]{4}-[0-9]{2}_v[0-9]+[.]csv'
+      - unique:
+          column_name: "file_path || '#' || file_row_number"
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+
+  - name: brz_dist_fr__ventes
+    description: >
+      Ventes FR en bronze : colonnes brutes en texte et métadonnées tirées du nom de fichier (distributeur, mois, version). Toutes les versions et la ligne TOTAL sont conservées (ADR 0002, 0005).
+    data_tests:
+      - unique:
+          column_name: "file_name || '#' || file_row_number"
+    columns:
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_row_number
+        data_tests: [not_null]
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FR']
+      - name: file_month
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+
+unit_tests:
+  - name: ut_brz_dist_fr__ventes__metadonnees_fichier
+    description: "#7 - ventes_2025-11_v2.csv : distributor_id FR, file_month 2025-11, file_version 2, file_name renseigné"
+    model: brz_dist_fr__ventes
+    given:
+      - input: ref('brz_dist_fr__ventes_stage')
+        rows:
+          - {date_vente: '03/11/2025', code_produit: 'GIN-01', file_path: 'dist_fr/ventes_2025-11_v2.csv'}
+    expect:
+      rows:
+        - {date_vente: '03/11/2025', code_produit: 'GIN-01', file_name: 'ventes_2025-11_v2.csv',
+           distributor_id: 'FR', file_month: '2025-11', file_version: '2'}
+
+  - name: ut_brz_dist_fr__ventes__ligne_total_conservee
+    description: "#7 - la ligne TOTAL;;;2701;;72 452,30; est chargée telle quelle, en texte (le tri se fait en silver)"
+    model: brz_dist_fr__ventes
+    given:
+      - input: ref('brz_dist_fr__ventes_stage')
+        rows:
+          - {date_vente: 'TOTAL', code_produit: '', libelle: '', quantite: '2701', prix_unitaire: '',
+             montant_ht: '72 452,30', client: '', file_path: 'dist_fr/ventes_2025-01_v1.csv'}
+    expect:
+      rows:
+        - {date_vente: 'TOTAL', code_produit: '', libelle: '', quantite: '2701', prix_unitaire: '',
+           montant_ht: '72 452,30', client: ''}

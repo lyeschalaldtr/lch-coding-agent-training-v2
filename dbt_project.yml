@@ -14,9 +14,15 @@ analysis-paths: ["analyses"]
 
 clean-targets: ["target", "dbt_packages"]
 
+# Stage interne et formats de fichier du chargement (ADR 0004), créés s'ils manquent.
+on-run-start:
+  - "{{ create_landing_objects() }}"
+
 # Les matérialisations par couche se décident par ADR (epics Bronze, Silver, Gold).
 models:
   de_lab:
-    bronze: {}
+    bronze:
+      # ADR 0004 : bronze reconstruit à chaque exécution à partir des fichiers du stage.
+      +materialized: table
     silver: {}
     gold: {}
