@@ -1,0 +1,261 @@
+version: 2
+
+models:
+  - name: file_reconciliation
+    description: >
+      Table du contrat (README) : une ligne par distributeur et par mois, pour la dernière version reçue du
+      fichier (ADR 0005). Rapproche les totaux déclarés (ligne TOTAL en FR, .ctl aux US) des totaux calculés
+      sur les ventes. is_reliable = false dès qu'un écart dépasse 0,5 % du total déclaré, sur les bouteilles
+      OU sur le montant (ADR 0010) ; un mois non fiable reste chargé (#13).
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+      # 18 mois (2025-01 à 2026-06) × 2 distributeurs (FR, US)
+      - nombre_de_lignes:
+          arguments:
+            attendu: 36
+    columns:
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FR', 'US']
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: declared_bottles
+        description: Bouteilles déclarées (ligne TOTAL en FR, .ctl aux US) ; vide si le mois n'a pas de total déclaré.
+      - name: computed_bottles
+        data_tests: [not_null]
+      - name: declared_amount_local
+        description: Montant déclaré en devise locale ; vide si le mois n'a pas de total déclaré.
+      - name: computed_amount_local
+        data_tests: [not_null]
+      - name: is_reliable
+        data_tests: [not_null]
+
+unit_tests:
+  - name: ut_file_reconciliation__ecart_bouteilles_sous_seuil
+    description: "#13 - bouteilles : déclaré 1 000, calculé 1 004 ; montant identique : is_reliable = true"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 1004, net_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
+             declared_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 1000, computed_bottles: 1004,
+           is_reliable: true}
+
+  - name: ut_file_reconciliation__ecart_bouteilles_au_dessus_seuil
+    description: "#13 - bouteilles : déclaré 1 000, calculé 1 010 ; montant identique : is_reliable = false, le mois reste chargé"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 1010, net_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
+             declared_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 1000, computed_bottles: 1010,
+           is_reliable: false}
+
+  - name: ut_file_reconciliation__ecart_bouteilles_egal_seuil
+    description: "#13, ADR 0010 - bouteilles : déclaré 1 000, calculé 1 005 (exactement 0,5 %) : is_reliable = true (« plus de 0,5 % »)"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 1005, net_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
+             declared_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 1000, computed_bottles: 1005,
+           is_reliable: true}
+
+  - name: ut_file_reconciliation__ecart_montant_regle_ou
+    description: "#13, ADR 0010 - bouteilles identiques ; montant : déclaré 1 000,00, calculé 1 006,00 : is_reliable = false (règle OU)"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 1000, net_amount_local: 1006.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
+             declared_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_amount_local: 1000.00,
+           computed_amount_local: 1006.00, is_reliable: false}
+
+  - name: ut_file_reconciliation__ecart_valeur_absolue
+    description: "#13 - bouteilles : déclaré 1 000, calculé 996 ; montant identique : is_reliable = true (écart en valeur absolue)"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 996, net_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
+             declared_amount_local: 1000.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 1000, computed_bottles: 996,
+           is_reliable: true}
+
+  - name: ut_file_reconciliation__us_2025_05_cas_limite
+    description: >
+      #13 - US 2025-05 : montant déclaré 72 870,23, calculé 72 506,79 ; bouteilles 2 594 / 2 594 :
+      is_reliable = true (0,4987 %)
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-05-01', file_version: 1, bottles: 2594, net_amount_local: 72506.79}
+      - input: ref('slv_totaux_declares_fr')
+        rows: []
+      - input: ref('slv_totaux_declares_us')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-05-01', file_version: 1, declared_bottles: 2594,
+             declared_amount_local: 72870.23}
+    expect:
+      rows:
+        - {distributor_id: 'US', sales_month: '2025-05-01', declared_bottles: 2594, computed_bottles: 2594,
+           declared_amount_local: 72870.23, computed_amount_local: 72506.79, is_reliable: true}
+
+  - name: ut_file_reconciliation__fr_2025_11_derniere_version
+    description: >
+      #13, ADR 0005 - FR 2025-11 : v1 et v2 reçues (le silver ne transmet que la v2) : une ligne,
+      file_version = 2, declared_bottles = 1572, computed_bottles = 1572 (ventes sommées sur la version)
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-11-01', file_version: 2, bottles: 1500, net_amount_local: 40000.00}
+          - {distributor_id: 'FR', sales_month: '2025-11-01', file_version: 2, bottles: 72, net_amount_local: 2000.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-11-01', file_version: 2, declared_bottles: 1572,
+             declared_amount_local: 42000.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-11-01', file_version: 2, declared_bottles: 1572,
+           computed_bottles: 1572}
+
+  - name: ut_file_reconciliation__fr_total_declare
+    description: >
+      #13 - FR 2025-01, ligne TOTAL;;;2701;;72 452,30; (typée par slv_totaux_declares_fr) :
+      declared_bottles = 2701, declared_amount_local = 72452.30
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-01-01', file_version: 1, bottles: 2701, net_amount_local: 72452.30}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-01-01', file_version: 1, declared_bottles: 2701,
+             declared_amount_local: 72452.30}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-01-01', declared_bottles: 2701, declared_amount_local: 72452.30}
+
+  - name: ut_file_reconciliation__us_total_declare
+    description: >
+      #13 - US 2025-01, .ctl {"bottles": 3086, "amount": 92956.85} (typé par slv_totaux_declares_us) :
+      declared_bottles = 3086, declared_amount_local = 92956.85
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-01-01', file_version: 1, bottles: 3086, net_amount_local: 92956.85}
+      - input: ref('slv_totaux_declares_fr')
+        rows: []
+      - input: ref('slv_totaux_declares_us')
+        rows:
+          - {distributor_id: 'US', sales_month: '2025-01-01', file_version: 1, declared_bottles: 3086,
+             declared_amount_local: 92956.85}
+    expect:
+      rows:
+        - {distributor_id: 'US', sales_month: '2025-01-01', declared_bottles: 3086, declared_amount_local: 92956.85}
+
+  - name: ut_file_reconciliation__total_declare_absent
+    description: >
+      #13, ADR 0010 - ventes FR 2025-03 (100 bouteilles), aucun total déclaré : une ligne, colonnes déclarées
+      vides, computed_bottles = 100, is_reliable = false
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-03-01', file_version: 1, bottles: 100, net_amount_local: 2500.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows: []
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-03-01', declared_bottles: null, declared_amount_local: null,
+           computed_bottles: 100, is_reliable: false}
+
+  - name: ut_file_reconciliation__total_declare_nul_et_calcule_nul
+    description: "#13, ADR 0010 - bouteilles : déclaré 0, calculé 0 ; montant : déclaré 0,00, calculé 0,00 : is_reliable = true"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 0, net_amount_local: 0.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 0,
+             declared_amount_local: 0.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 0, computed_bottles: 0,
+           is_reliable: true}
+
+  - name: ut_file_reconciliation__total_declare_nul_et_calcule_non_nul
+    description: "#13, ADR 0010 - bouteilles : déclaré 0, calculé 2 ; montants nuls : is_reliable = false"
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, bottles: 2, net_amount_local: 0.00}
+      - input: ref('slv_totaux_declares_fr')
+        rows:
+          - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 0,
+             declared_amount_local: 0.00}
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 0, computed_bottles: 2,
+           is_reliable: false}
