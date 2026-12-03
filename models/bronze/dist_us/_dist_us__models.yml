@@ -1,0 +1,37 @@
+version: 2
+
+unit_tests:
+  - name: ut_brz_dist_us__ventes__metadonnees_fichier
+    description: "#7 - SELLOUT_01_2026.csv : distributor_id US, file_month 2026-01, file_version 1"
+    model: brz_dist_us__ventes
+    given:
+      - input: ref('brz_dist_us__ventes_stage')
+        rows:
+          - {txn_date: '01/02/2026', item_number: '730105', file_path: 'dist_us/SELLOUT_01_2026.csv'}
+    expect:
+      rows:
+        - {txn_date: '01/02/2026', item_number: '730105', file_name: 'SELLOUT_01_2026.csv',
+           distributor_id: 'US', file_month: '2026-01', file_version: '1'}
+
+  - name: ut_brz_dist_us__ventes__montant_inchange
+    description: "#7 - le montant $1,234.56 (guillemets CSV déjà retirés au chargement) reste '$1,234.56'"
+    model: brz_dist_us__ventes
+    given:
+      - input: ref('brz_dist_us__ventes_stage')
+        rows:
+          - {ext_price_usd: '$1,234.56', file_path: 'dist_us/SELLOUT_01_2025.csv'}
+    expect:
+      rows:
+        - {ext_price_usd: '$1,234.56'}
+
+  - name: ut_brz_dist_us__controles__metadonnees_fichier
+    description: "#7 - SELLOUT_01_2025.ctl = {bottles: 3086, amount: 92956.85} : une ligne, bottles '3086', amount '92956.85', file_month 2025-01"
+    model: brz_dist_us__controles
+    given:
+      - input: ref('brz_dist_us__controles_stage')
+        rows:
+          - {bottles: '3086', amount: '92956.85', file_path: 'dist_us/SELLOUT_01_2025.ctl'}
+    expect:
+      rows:
+        - {bottles: '3086', amount: '92956.85', file_name: 'SELLOUT_01_2025.ctl',
+           distributor_id: 'US', file_month: '2025-01', file_version: '1'}

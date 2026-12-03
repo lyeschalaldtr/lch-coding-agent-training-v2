@@ -1,0 +1,27 @@
+version: 2
+
+unit_tests:
+  - name: ut_brz_dist_fr__ventes__metadonnees_fichier
+    description: "#7 - ventes_2025-11_v2.csv : distributor_id FR, file_month 2025-11, file_version 2, file_name renseigné"
+    model: brz_dist_fr__ventes
+    given:
+      - input: ref('brz_dist_fr__ventes_stage')
+        rows:
+          - {date_vente: '03/11/2025', code_produit: 'GIN-01', file_path: 'dist_fr/ventes_2025-11_v2.csv'}
+    expect:
+      rows:
+        - {date_vente: '03/11/2025', code_produit: 'GIN-01', file_name: 'ventes_2025-11_v2.csv',
+           distributor_id: 'FR', file_month: '2025-11', file_version: '2'}
+
+  - name: ut_brz_dist_fr__ventes__ligne_total_conservee
+    description: "#7 - la ligne TOTAL;;;2701;;72 452,30; est chargée telle quelle, en texte (le tri se fait en silver)"
+    model: brz_dist_fr__ventes
+    given:
+      - input: ref('brz_dist_fr__ventes_stage')
+        rows:
+          - {date_vente: 'TOTAL', code_produit: '', libelle: '', quantite: '2701', prix_unitaire: '',
+             montant_ht: '72 452,30', client: '', file_path: 'dist_fr/ventes_2025-01_v1.csv'}
+    expect:
+      rows:
+        - {date_vente: 'TOTAL', code_produit: '', libelle: '', quantite: '2701', prix_unitaire: '',
+           montant_ht: '72 452,30', client: ''}

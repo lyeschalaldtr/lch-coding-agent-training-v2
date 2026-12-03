@@ -1,0 +1,15 @@
+version: 2
+
+unit_tests:
+  - name: ut_brz_reference__sku_master__snapshot_month
+    description: "#7 - sku_master_2025-10.csv : snapshot_month 2025-10 sur chacune de ses lignes"
+    model: brz_reference__sku_master
+    given:
+      - input: ref('brz_reference__sku_master_stage')
+        rows:
+          - {sku: 'AUR-GIN-70', file_path: 'reference/sku_master_2025-10.csv'}
+          - {sku: 'AUR-GIN-75', file_path: 'reference/sku_master_2025-10.csv'}
+    expect:
+      rows:
+        - {sku: 'AUR-GIN-70', file_name: 'sku_master_2025-10.csv', snapshot_month: '2025-10'}
+        - {sku: 'AUR-GIN-75', file_name: 'sku_master_2025-10.csv', snapshot_month: '2025-10'}
