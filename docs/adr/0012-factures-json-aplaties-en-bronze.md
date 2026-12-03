@@ -1,6 +1,6 @@
 # 0012 — Factures JSON imbriquées (MX) : aplaties en bronze, une ligne par produit
 
-- **Statut** : Proposé
+- **Statut** : Accepté (par l'utilisateur, 2026-12-03)
 - **Date** : 2026-12-03
 - **Item** : #23
 
