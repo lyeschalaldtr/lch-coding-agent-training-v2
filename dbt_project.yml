@@ -18,6 +18,9 @@ vars:
   # Règle « codes inconnus » (README, #10) : au-delà de cette part (en %) des bouteilles du mois
   # d'un distributeur en sku = '-1', le pipeline échoue.
   seuil_sku_inconnu_pct: 2
+  # Règle « rapprochement » (README, #13, ADR 0010) : au-delà de cet écart (en %) du total déclaré,
+  # sur les bouteilles OU sur le montant, le mois d'un distributeur est non fiable (exactement ce seuil : fiable).
+  tolerance_rapprochement_pct: 0.5
 
 # Stage interne et formats de fichier du chargement (ADR 0004), créés s'ils manquent.
 on-run-start:
@@ -32,4 +35,6 @@ models:
     silver:
       # ADR 0007 : silver en tables, recalculé à chaque exécution.
       +materialized: table
-    gold: {}
+    gold:
+      # ADR 0011 : gold en tables, recalculé à chaque exécution.
+      +materialized: table
