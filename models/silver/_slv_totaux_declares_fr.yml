@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: slv_totaux_declares_fr
+    description: >
+      Totaux déclarés par le distributeur FR (ligne TOTAL du fichier), typés, une ligne par mois
+      pour la version retenue du fichier (ADR 0005). Base du rapprochement (#13).
+
+unit_tests:
+  - name: ut_slv_totaux_declares_fr__montant_total
+    description: "#8 - montant_ht '72 452,30' sur la ligne TOTAL : declared_amount_local 72452.30"
+    model: slv_totaux_declares_fr
+    given:
+      - input: ref('brz_dist_fr__ventes')
+        rows:
+          - {date_vente: 'TOTAL', montant_ht: '72 452,30', distributor_id: 'FR', file_month: '2025-01',
+             file_version: '1'}
+    expect:
+      rows:
+        - {declared_amount_local: 72452.30}
+
+  - name: ut_slv_totaux_declares_fr__ligne_total
+    description: >
+      #8 - TOTAL;;;2701;;72 452,30; dans ventes_2025-01_v1.csv : totaux déclarés FR 2025-01,
+      2701 bouteilles et 72452.30 ; les lignes de vente n'y figurent pas
+    model: slv_totaux_declares_fr
+    given:
+      - input: ref('brz_dist_fr__ventes')
+        rows:
+          - {date_vente: '31/01/2025', code_produit: 'RHU-02', quantite: '2', montant_ht: '45,80',
+             distributor_id: 'FR', file_month: '2025-01', file_version: '1', file_name: 'ventes_2025-01_v1.csv'}
+          - {date_vente: 'TOTAL', code_produit: '', libelle: '', quantite: '2701', prix_unitaire: '',
+             montant_ht: '72 452,30', client: '', distributor_id: 'FR', file_month: '2025-01', file_version: '1',
+             file_name: 'ventes_2025-01_v1.csv'}
+    expect:
+      rows:
+        - {distributor_id: 'FR', sales_month: '2025-01-01', file_name: 'ventes_2025-01_v1.csv',
+           declared_bottles: 2701, declared_amount_local: 72452.30}
+
+  - name: ut_slv_totaux_declares_fr__correctif_derniere_version
+    description: "#8, ADR 0005 - 2025-11 en v1 (1 595 bouteilles) et en v2 (1 572) : seul le total de la v2, file_version 2"
+    model: slv_totaux_declares_fr
+    given:
+      - input: ref('brz_dist_fr__ventes')
+        rows:
+          - {date_vente: 'TOTAL', quantite: '1595', distributor_id: 'FR', file_month: '2025-11', file_version: '1',
+             file_name: 'ventes_2025-11_v1.csv'}
+          - {date_vente: 'TOTAL', quantite: '1572', distributor_id: 'FR', file_month: '2025-11', file_version: '2',
+             file_name: 'ventes_2025-11_v2.csv'}
+    expect:
+      rows:
+        - {sales_month: '2025-11-01', file_version: 2, declared_bottles: 1572}
