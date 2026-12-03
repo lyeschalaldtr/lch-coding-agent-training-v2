@@ -4,29 +4,29 @@ models:
   - name: file_reconciliation
     description: >
       Table du contrat (README) : une ligne par distributeur et par mois, pour la dernière version reçue du
-      fichier (ADR 0005). Rapproche les totaux déclarés (ligne TOTAL en FR, .ctl aux US) des totaux calculés
+      fichier (ADR 0005). Rapproche les totaux déclarés (ligne TOTAL en FR, .ctl aux US, control_AAAA-MM.json au Mexique) des totaux calculés
       sur les ventes. is_reliable = false dès qu'un écart dépasse 0,5 % du total déclaré, sur les bouteilles
       OU sur le montant (ADR 0010) ; un mois non fiable reste chargé (#13).
     data_tests:
       - unique:
           column_name: "distributor_id || '#' || sales_month"
-      # 18 mois (2025-01 à 2026-06) × 2 distributeurs (FR, US)
+      # 18 mois (2025-01 à 2026-06) × 2 distributeurs (FR, US), plus 6 mois MX (2026-01 à 2026-06, #23)
       - nombre_de_lignes:
           arguments:
-            attendu: 36
+            attendu: 42
     columns:
       - name: distributor_id
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['FR', 'US']
+                values: ['FR', 'US', 'MX']
       - name: sales_month
         data_tests: [not_null]
       - name: file_version
         data_tests: [not_null]
       - name: declared_bottles
-        description: Bouteilles déclarées (ligne TOTAL en FR, .ctl aux US) ; vide si le mois n'a pas de total déclaré.
+        description: Bouteilles déclarées (ligne TOTAL en FR, .ctl aux US, control_AAAA-MM.json au Mexique) ; vide si le mois n'a pas de total déclaré.
       - name: computed_bottles
         data_tests: [not_null]
       - name: declared_amount_local
@@ -50,6 +50,8 @@ unit_tests:
              declared_amount_local: 1000.00}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 1000, computed_bottles: 1004,
@@ -67,6 +69,8 @@ unit_tests:
           - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
              declared_amount_local: 1000.00}
       - input: ref('slv_totaux_declares_us')
+        rows: []
+      - input: ref('slv_totaux_declares_mx')
         rows: []
     expect:
       rows:
@@ -86,6 +90,8 @@ unit_tests:
              declared_amount_local: 1000.00}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 1000, computed_bottles: 1005,
@@ -104,6 +110,8 @@ unit_tests:
              declared_amount_local: 1000.00}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-02-01', declared_amount_local: 1000.00,
@@ -121,6 +129,8 @@ unit_tests:
           - {distributor_id: 'FR', sales_month: '2025-02-01', file_version: 1, declared_bottles: 1000,
              declared_amount_local: 1000.00}
       - input: ref('slv_totaux_declares_us')
+        rows: []
+      - input: ref('slv_totaux_declares_mx')
         rows: []
     expect:
       rows:
@@ -142,6 +152,8 @@ unit_tests:
         rows:
           - {distributor_id: 'US', sales_month: '2025-05-01', file_version: 1, declared_bottles: 2594,
              declared_amount_local: 72870.23}
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'US', sales_month: '2025-05-01', declared_bottles: 2594, computed_bottles: 2594,
@@ -163,6 +175,8 @@ unit_tests:
              declared_amount_local: 42000.00}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-11-01', file_version: 2, declared_bottles: 1572,
@@ -183,6 +197,8 @@ unit_tests:
              declared_amount_local: 72452.30}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-01-01', declared_bottles: 2701, declared_amount_local: 72452.30}
@@ -202,6 +218,8 @@ unit_tests:
         rows:
           - {distributor_id: 'US', sales_month: '2025-01-01', file_version: 1, declared_bottles: 3086,
              declared_amount_local: 92956.85}
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'US', sales_month: '2025-01-01', declared_bottles: 3086, declared_amount_local: 92956.85}
@@ -218,6 +236,8 @@ unit_tests:
       - input: ref('slv_totaux_declares_fr')
         rows: []
       - input: ref('slv_totaux_declares_us')
+        rows: []
+      - input: ref('slv_totaux_declares_mx')
         rows: []
     expect:
       rows:
@@ -237,6 +257,8 @@ unit_tests:
              declared_amount_local: 0.00}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 0, computed_bottles: 0,
@@ -255,7 +277,32 @@ unit_tests:
              declared_amount_local: 0.00}
       - input: ref('slv_totaux_declares_us')
         rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows: []
     expect:
       rows:
         - {distributor_id: 'FR', sales_month: '2025-02-01', declared_bottles: 0, computed_bottles: 2,
            is_reliable: false}
+
+  - name: ut_file_reconciliation__mx_total_declare
+    description: >
+      #23 - MX 2026-01, control_2026-01.json (typé par slv_totaux_declares_mx) 3460 / 1548084.40, ventes
+      3460 / 1548084.40 : une ligne MX 2026-01, is_reliable = true
+    model: file_reconciliation
+    given:
+      - input: ref('slv_ventes')
+        rows:
+          - {distributor_id: 'MX', sales_month: '2026-01-01', file_version: 1, bottles: 3460, net_amount_local: 1548084.40}
+      - input: ref('slv_totaux_declares_fr')
+        rows: []
+      - input: ref('slv_totaux_declares_us')
+        rows: []
+      - input: ref('slv_totaux_declares_mx')
+        rows:
+          - {distributor_id: 'MX', sales_month: '2026-01-01', file_version: 1, declared_bottles: 3460,
+             declared_amount_local: 1548084.40}
+    expect:
+      rows:
+        - {distributor_id: 'MX', sales_month: '2026-01-01', file_version: 1, declared_bottles: 3460,
+           computed_bottles: 3460, declared_amount_local: 1548084.40, computed_amount_local: 1548084.40,
+           is_reliable: true}

@@ -1,0 +1,167 @@
+version: 2
+
+models:
+  - name: slv_ventes_mx
+    description: >
+      Ventes MX typées et normalisées, une ligne par ligne de vente (produit d'une facture) du fichier retenu
+      (dernière version du mois, ADR 0005 ; toujours 1 au Mexique), retours (tipo devolucion) passés en négatif.
+      Mêmes colonnes que slv_ventes_fr et slv_ventes_us (#23).
+    data_tests:
+      - unique:
+          column_name: "file_name || '#' || file_row_number"
+      - une_valeur_par_groupe:
+          arguments:
+            column_name: file_version
+            group_by: [distributor_id, sales_month]
+    columns:
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MX']
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: file_row_number
+        description: >
+          Rang de la ligne de vente dans le fichier, par facture (ligne du fichier) puis par produit (position dans
+          lineas), à partir de 1 (ADR 0012).
+        data_tests: [not_null]
+      - name: sale_date
+        description: Date de la facture, lue en AAAA-MM-JJ ; NULL si la date est illisible (le test échoue).
+        data_tests: [not_null]
+      - name: distributor_product_code
+        data_tests: [not_null]
+      - name: bottles
+        description: >
+          Bouteilles de la ligne, négatives pour un retour (tipo devolucion) ; NULL si le type n'est ni venta
+          ni devolucion (le test échoue).
+        data_tests: [not_null]
+      - name: net_amount_local
+        description: Montant de la ligne en MXN, négatif pour un retour.
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MXN']
+
+unit_tests:
+  - name: ut_slv_ventes_mx__date
+    description: "#23 - fecha '2026-01-31' : sale_date 2026-01-31"
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-31', tipo: 'venta', distributor_id: 'MX', file_month: '2026-01', file_version: '1',
+             file_name: 'ventas_2026-01.jsonl', file_row_number: 1, line_number: 1}
+      - input: ref('brz_reference__distributors')
+        rows: []
+    expect:
+      rows:
+        - {sale_date: '2026-01-31'}
+
+  - name: ut_slv_ventes_mx__vente
+    description: "#23 - tipo 'venta', cantidad '21', importe '9034.2' : bottles 21, net_amount_local 9034.20"
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-01', tipo: 'venta', codigo: 'RON-AMB-750', cantidad: '21', importe: '9034.2',
+             distributor_id: 'MX', file_month: '2026-01', file_version: '1', file_name: 'ventas_2026-01.jsonl',
+             file_row_number: 1, line_number: 1}
+      - input: ref('brz_reference__distributors')
+        rows: []
+    expect:
+      rows:
+        - {distributor_product_code: 'RON-AMB-750', bottles: 21, net_amount_local: 9034.20}
+
+  - name: ut_slv_ventes_mx__retour_negatif
+    description: "#23 - tipo 'devolucion', WHI-12-750, cantidad '3', importe '1890' : bottles -3, net_amount_local -1890.00"
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-04', tipo: 'devolucion', codigo: 'WHI-12-750', cantidad: '3', importe: '1890',
+             distributor_id: 'MX', file_month: '2026-01', file_version: '1', file_name: 'ventas_2026-01.jsonl',
+             file_row_number: 11, line_number: 1}
+      - input: ref('brz_reference__distributors')
+        rows: []
+    expect:
+      rows:
+        - {distributor_product_code: 'WHI-12-750', bottles: -3, net_amount_local: -1890.00}
+
+  - name: ut_slv_ventes_mx__mois_du_fichier
+    description: "#23 - ligne datée du 2026-01-04 dans ventas_2026-01.jsonl : sales_month 2026-01-01"
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-04', tipo: 'venta', distributor_id: 'MX', file_month: '2026-01', file_version: '1',
+             file_name: 'ventas_2026-01.jsonl', file_row_number: 11, line_number: 1}
+      - input: ref('brz_reference__distributors')
+        rows: []
+    expect:
+      rows:
+        - {sale_date: '2026-01-04', sales_month: '2026-01-01'}
+
+  - name: ut_slv_ventes_mx__version
+    description: "#23 - tout fichier MX (pas de suffixe de version, file_version '1' en bronze) : file_version 1"
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-15', tipo: 'venta', distributor_id: 'MX', file_month: '2026-01', file_version: '1',
+             file_name: 'ventas_2026-01.jsonl', file_row_number: 1, line_number: 1}
+      - input: ref('brz_reference__distributors')
+        rows: []
+    expect:
+      rows:
+        - {file_name: 'ventas_2026-01.jsonl', file_version: 1}
+
+  - name: ut_slv_ventes_mx__rang_ligne_de_vente
+    description: >
+      #23, ADR 0012 - ventas_2026-01.jsonl : facture ligne 1 à 1 produit, facture ligne 2 à 3 produits :
+      file_row_number 1, puis 2, 3, 4
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-01', tipo: 'venta', codigo: 'RON-AMB-750', distributor_id: 'MX', file_month: '2026-01',
+             file_version: '1', file_name: 'ventas_2026-01.jsonl', file_row_number: 1, line_number: 1}
+          - {fecha: '2026-01-01', tipo: 'venta', codigo: 'RON-750', distributor_id: 'MX', file_month: '2026-01',
+             file_version: '1', file_name: 'ventas_2026-01.jsonl', file_row_number: 2, line_number: 1}
+          - {fecha: '2026-01-01', tipo: 'venta', codigo: 'GIN-ROSA-750', distributor_id: 'MX', file_month: '2026-01',
+             file_version: '1', file_name: 'ventas_2026-01.jsonl', file_row_number: 2, line_number: 2}
+          - {fecha: '2026-01-01', tipo: 'venta', codigo: 'WHI-12-750', distributor_id: 'MX', file_month: '2026-01',
+             file_version: '1', file_name: 'ventas_2026-01.jsonl', file_row_number: 2, line_number: 3}
+      - input: ref('brz_reference__distributors')
+        rows: []
+    expect:
+      rows:
+        - {distributor_product_code: 'RON-AMB-750', file_row_number: 1}
+        - {distributor_product_code: 'RON-750', file_row_number: 2}
+        - {distributor_product_code: 'GIN-ROSA-750', file_row_number: 3}
+        - {distributor_product_code: 'WHI-12-750', file_row_number: 4}
+
+  - name: ut_slv_ventes_mx__devise
+    description: "#23 - toute ligne MX : currency 'MXN', lue dans distributors.csv"
+    model: slv_ventes_mx
+    given:
+      - input: ref('brz_dist_mx__ventes')
+        rows:
+          - {fecha: '2026-01-15', tipo: 'venta', distributor_id: 'MX', file_month: '2026-01', file_version: '1',
+             file_name: 'ventas_2026-01.jsonl', file_row_number: 1, line_number: 1}
+      - input: ref('brz_reference__distributors')
+        rows:
+          - {distributor_id: 'FR', currency: 'EUR'}
+          - {distributor_id: 'US', currency: 'USD'}
+          - {distributor_id: 'MX', currency: 'MXN'}
+    expect:
+      rows:
+        - {distributor_id: 'MX', currency: 'MXN'}

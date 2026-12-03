@@ -13,6 +13,10 @@ fichiers_bronze as (
     union distinct
     select file_path from {{ ref('brz_dist_us__controles_stage') }}
     union distinct
+    select file_path from {{ ref('brz_dist_mx__ventes_stage') }}
+    union distinct
+    select file_path from {{ ref('brz_dist_mx__controles_stage') }}
+    union distinct
     select file_path from {{ ref('brz_reference__sku_master_stage') }}
     union distinct
     select file_path from {{ ref('brz_reference__distributors') }}

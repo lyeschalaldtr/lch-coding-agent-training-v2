@@ -1,5 +1,5 @@
--- Ventes FR et US consolidées : une ligne par ligne de vente, avec le SKU Maison Aurore valide à la date de vente.
--- Mêmes colonnes que slv_ventes_fr et slv_ventes_us, plus sku (#10).
+-- Ventes FR, US et MX consolidées : une ligne par ligne de vente, avec le SKU Maison Aurore valide à la date de vente.
+-- Mêmes colonnes que slv_ventes_fr, slv_ventes_us et slv_ventes_mx, plus sku (#10, #23).
 with ventes_fr as (
     select
         distributor_id,
@@ -28,6 +28,21 @@ ventes_us as (
         net_amount_local,
         currency
     from {{ ref('slv_ventes_us') }}
+),
+
+ventes_mx as (
+    select
+        distributor_id,
+        sales_month,
+        file_name,
+        file_version,
+        file_row_number,
+        sale_date,
+        distributor_product_code,
+        bottles,
+        net_amount_local,
+        currency
+    from {{ ref('slv_ventes_mx') }}
 ),
 
 correspondance as (
@@ -66,6 +81,19 @@ ventes as (
         net_amount_local,
         currency
     from ventes_us
+    union all
+    select
+        distributor_id,
+        sales_month,
+        file_name,
+        file_version,
+        file_row_number,
+        sale_date,
+        distributor_product_code,
+        bottles,
+        net_amount_local,
+        currency
+    from ventes_mx
 ),
 
 correspondance_typee as (

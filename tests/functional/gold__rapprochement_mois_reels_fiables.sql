@@ -1,11 +1,12 @@
--- #13, #21 : sur les fichiers réels, les 36 mois (18 × FR, US) ont un total déclaré, et seuls les mois
--- connus pour être hors tolérance sont non fiables. Valeurs recalculées sur les fichiers bruts :
+-- #13, #21, #23 : sur les fichiers réels, les 42 mois (18 × FR, US, plus 6 × MX) ont un total déclaré,
+-- et seuls les mois connus pour être hors tolérance sont non fiables. Valeurs recalculées sur les fichiers bruts :
 -- - US 2025-09 : SELLOUT_09_2025.ctl déclare 2 321 bouteilles, les lignes du CSV en somment 2 253
 --   (écart 2,93 %) : non fiable, toujours chargé ;
 -- - US 2025-05 : montant déclaré 115 610,63, calculé 115 034,01 (écart 0,4988 %) : fiable, cas limite ;
 -- - FR 2025-11 : version 2, 2 898 bouteilles des deux côtés ;
--- - FR 2026-03 : version 2, 3 892 bouteilles des deux côtés.
--- Échec : un mois sans total déclaré, une fiabilité différente de l'attendu, un nombre de mois différent de 36,
+-- - FR 2026-03 : version 2, 3 892 bouteilles des deux côtés ;
+-- - MX 2026-01 : version 1, 3 460 bouteilles des deux côtés (control_2026-01.json), fiable.
+-- Échec : un mois sans total déclaré, une fiabilité différente de l'attendu, un nombre de mois différent de 42,
 -- ou un mois de référence avec d'autres valeurs.
 with rapprochement as (
     select
@@ -18,7 +19,7 @@ with rapprochement as (
     from {{ ref('file_reconciliation') }}
 ),
 
--- mois de référence : valeurs lues dans les fichiers bruts (#21)
+-- mois de référence : valeurs lues dans les fichiers bruts (#21, #23)
 references_brutes as (
     select
         column1::varchar as distributor_id,
@@ -32,7 +33,8 @@ references_brutes as (
         ('US', '2025-09-01', 1, 2321, 2253, false),
         ('US', '2025-05-01', 1, 3912, 3912, true),
         ('FR', '2025-11-01', 2, 2898, 2898, true),
-        ('FR', '2026-03-01', 2, 3892, 3892, true)
+        ('FR', '2026-03-01', 2, 3892, 3892, true),
+        ('MX', '2026-01-01', 1, 3460, 3460, true)
 ),
 
 attendu as (
@@ -89,7 +91,7 @@ final as (
         nb as computed_bottles,
         null as is_reliable
     from nb_mois
-    where nb != 36
+    where nb != 42
 )
 
 select

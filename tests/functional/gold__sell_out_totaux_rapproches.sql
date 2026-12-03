@@ -1,6 +1,6 @@
 -- #12 : par distributeur et par mois, les bouteilles et le montant local de sell_out_monthly sont ceux
 -- que file_reconciliation a calculés (même version du fichier, aucune vente perdue ni comptée deux fois),
--- et is_reliable est celui du rapprochement. Les 36 mois (18 × FR, US) sont présents des deux côtés.
+-- et is_reliable est celui du rapprochement. Les 42 mois (18 × FR, US, 6 × MX) sont présents des deux côtés.
 -- Échec : un mois dont un total ou la fiabilité diffère, ou présent d'un seul côté.
 with ventes as (
     select

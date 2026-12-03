@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: slv_totaux_declares_mx
+    description: >
+      Totaux déclarés par le distributeur MX (fichier control_AAAA-MM.json du mois), typés, une ligne par mois
+      pour la version retenue (ADR 0005 ; toujours 1 au Mexique). Base du rapprochement (#13, #23).
+      Mêmes colonnes que slv_totaux_declares_fr et slv_totaux_declares_us.
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+    columns:
+      - name: distributor_id
+        data_tests: [not_null]
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_name
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: declared_bottles
+        data_tests: [not_null]
+      - name: declared_amount_local
+        data_tests: [not_null]
+
+unit_tests:
+  - name: ut_slv_totaux_declares_mx__fichier_control
+    description: >
+      #23 - control_2026-01.json = {"botellas": 3460, "importe_mxn": 1548084.40} : totaux déclarés MX 2026-01,
+      declared_bottles 3460, declared_amount_local 1548084.40
+    model: slv_totaux_declares_mx
+    given:
+      - input: ref('brz_dist_mx__controles')
+        rows:
+          - {botellas: '3460', importe_mxn: '1548084.4', file_name: 'control_2026-01.json', distributor_id: 'MX',
+             file_month: '2026-01', file_version: '1'}
+    expect:
+      rows:
+        - {distributor_id: 'MX', sales_month: '2026-01-01', file_name: 'control_2026-01.json', file_version: 1,
+           declared_bottles: 3460, declared_amount_local: 1548084.40}

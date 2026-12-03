@@ -16,7 +16,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['FR', 'US']
+                values: ['FR', 'US', 'MX']
       - name: sku
         description: SKU Maison Aurore valide à la date de vente ; '-1' pour un code produit inconnu.
         data_tests: [not_null]

@@ -30,6 +30,16 @@ totaux_declares_us as (
     from {{ ref('slv_totaux_declares_us') }}
 ),
 
+totaux_declares_mx as (
+    select
+        distributor_id,
+        sales_month,
+        file_version,
+        declared_bottles,
+        declared_amount_local
+    from {{ ref('slv_totaux_declares_mx') }}
+),
+
 -- règle : fichiers correctifs, le silver ne transmet que la dernière version du mois (ADR 0005)
 totaux_calcules as (
     select
@@ -58,6 +68,14 @@ totaux_declares as (
         declared_bottles,
         declared_amount_local
     from totaux_declares_us
+    union all
+    select
+        distributor_id,
+        sales_month,
+        file_version,
+        declared_bottles,
+        declared_amount_local
+    from totaux_declares_mx
 ),
 
 -- un mois présent d'un seul côté reste une ligne : sans total déclaré, ou sans vente (calculé à 0)
