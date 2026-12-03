@@ -12,6 +12,21 @@ with ventes as (
     from {{ ref('brz_dist_fr__ventes') }}
 ),
 
+-- règle : fichiers correctifs, seule la dernière version du mois est retenue (ADR 0005)
+-- (version calculée sur toutes les lignes du fichier, comme dans slv_ventes_fr)
+derniere_version as (
+    select
+        date_vente,
+        quantite,
+        montant_ht,
+        distributor_id,
+        file_name,
+        file_month,
+        file_version
+    from ventes
+    qualify to_number(file_version) = max(to_number(file_version)) over (partition by distributor_id, file_month)
+),
+
 -- règle : la ligne TOTAL porte les totaux déclarés du fichier
 lignes_total as (
     select
@@ -21,7 +36,7 @@ lignes_total as (
         file_name,
         file_month,
         file_version
-    from ventes
+    from derniere_version
     where date_vente = 'TOTAL'
 ),
 
@@ -37,7 +52,6 @@ totaux_types as (
     from lignes_total
 ),
 
--- règle : fichiers correctifs, seule la dernière version du mois est retenue (ADR 0005)
 final as (
     select
         distributor_id,
@@ -47,7 +61,6 @@ final as (
         declared_bottles,
         declared_amount_local
     from totaux_types
-    qualify file_version = max(file_version) over (partition by distributor_id, sales_month)
 )
 
 select
