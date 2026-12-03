@@ -7,6 +7,34 @@ models:
       fichier (ADR 0005). Rapproche les totaux déclarés (ligne TOTAL en FR, .ctl aux US) des totaux calculés
       sur les ventes. is_reliable = false dès qu'un écart dépasse 0,5 % du total déclaré, sur les bouteilles
       OU sur le montant (ADR 0010) ; un mois non fiable reste chargé (#13).
+    data_tests:
+      - unique:
+          column_name: "distributor_id || '#' || sales_month"
+      # 18 mois (2025-01 à 2026-06) × 2 distributeurs (FR, US)
+      - nombre_de_lignes:
+          arguments:
+            attendu: 36
+    columns:
+      - name: distributor_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FR', 'US']
+      - name: sales_month
+        data_tests: [not_null]
+      - name: file_version
+        data_tests: [not_null]
+      - name: declared_bottles
+        description: Bouteilles déclarées (ligne TOTAL en FR, .ctl aux US) ; vide si le mois n'a pas de total déclaré.
+      - name: computed_bottles
+        data_tests: [not_null]
+      - name: declared_amount_local
+        description: Montant déclaré en devise locale ; vide si le mois n'a pas de total déclaré.
+      - name: computed_amount_local
+        data_tests: [not_null]
+      - name: is_reliable
+        data_tests: [not_null]
 
 unit_tests:
   - name: ut_file_reconciliation__ecart_bouteilles_sous_seuil
