@@ -20,8 +20,11 @@ REPO = "lyeschalaldtr/lch-coding-agent-training-v2"
 BIN = PROJ / ".venv" / "Scripts"
 
 
-def run(args, timeout=900):
+def run(args, timeout=900, merge_stderr=True):
+    """merge_stderr=False pour les sorties lues par le script (JSON, sha) : un avertissement sur stderr les casserait."""
     r = subprocess.run(args, cwd=PROJ, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
+    if not merge_stderr:
+        return r.returncode, r.stdout.strip()
     return r.returncode, (r.stdout + ("\n" + r.stderr if r.stderr.strip() else "")).strip()
 
 
@@ -35,13 +38,13 @@ def main() -> int:
     shutil.rmtree(out, ignore_errors=True)
     (out / "checks").mkdir(parents=True)
 
-    code, raw = run([GH, "pr", "view", str(a.pr), "-R", REPO, "--json", "title,body,headRefName,headRefOid,baseRefName,url"])
+    code, raw = run([GH, "pr", "view", str(a.pr), "-R", REPO, "--json", "title,body,headRefName,headRefOid,baseRefName,url"], merge_stderr=False)
     if code:
-        print(raw)
+        print(run([GH, "pr", "view", str(a.pr), "-R", REPO])[1])
         return 1
     pr = json.loads(raw)
-    _, head = run(["git", "rev-parse", "HEAD"])
-    _, branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    _, head = run(["git", "rev-parse", "HEAD"], merge_stderr=False)
+    _, branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"], merge_stderr=False)
     if head != pr["headRefOid"]:
         print(f"Le working tree ({branch} @ {head[:7]}) n'est pas au commit de la PR ({pr['headRefName']} @ {pr['headRefOid'][:7]}) : "
               "faites `git switch` / `git pull` d'abord, le relecteur lit le code du working tree.")
