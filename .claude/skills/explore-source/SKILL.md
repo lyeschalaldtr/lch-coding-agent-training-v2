@@ -16,6 +16,10 @@ Ne devinez jamais le format d'un fichier. Un mauvais séparateur ou un mauvais f
 
 Le script lit seulement la tête (64 Ko) pour l'encodage et le séparateur. Il parcourt ensuite le fichier en flux pour compter les lignes, les largeurs et les doublons, sans le charger en mémoire ni dans le contexte.
 
+- Les fichiers de contrôle `.ctl` (et `.json`) sont lus comme du JSON : le profil liste leurs clés et valeurs (les totaux déclarés), ou signale **JSON invalide** sans s'arrêter.
+- Pour un dossier, le résumé compte les paires `.csv` / `.ctl` de même nom et signale en gras tout fichier **sans compagnon** : un mois sans totaux déclarés ne se rapproche pas.
+- Après toute modification du script : `.venv/Scripts/python.exe tests/harness/test_profile_source.py` (tous les cas doivent être verts).
+
 ## 2. Vérifier à la main ce que le script ne tranche pas
 
 Lisez seulement quelques lignes ciblées (`Read` avec `offset`/`limit`, `head`, `tail`), jamais un fichier entier.

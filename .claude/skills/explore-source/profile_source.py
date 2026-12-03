@@ -4,12 +4,14 @@ Usage : .venv/Scripts/python.exe .claude/skills/explore-source/profile_source.py
 
 Sortie en Markdown : encodage, BOM, fins de ligne, séparateur, en-tête, nombre de lignes,
 largeur des lignes, motifs de dates et de nombres par colonne, lignes suspectes, doublons,
-et pour un dossier : versions d'un même mois et fichiers compagnons.
+et pour un dossier : versions d'un même mois, fichiers compagnons et paires .csv / .ctl.
+Les .ctl / .json sont lus comme du JSON (clés et valeurs, ou « JSON invalide »).
 """
 import argparse
 import csv
 import hashlib
 import io
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -64,7 +66,35 @@ def classify(value: str) -> str:
     return "texte"
 
 
+JSON_SUFFIXES = {".ctl", ".json"}
+
+
+def profile_json(path: Path) -> str:
+    """Fichier de contrôle JSON (ex. `.ctl` US) : clés et valeurs, ou l'erreur de lecture."""
+    out = [f"## `{path.as_posix()}`", ""]
+    raw = path.read_bytes()[:HEAD_BYTES]
+    enc, bom = detect_encoding(raw)
+    text = raw.decode(enc, errors="replace")
+    out.append(f"- Taille : {path.stat().st_size:,} octets ; encodage : {enc} ; BOM : {bom}")
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        out += [f"- Format : **JSON invalide** ({exc.msg}, ligne {exc.lineno}, colonne {exc.colno})",
+                "", "Contenu brut (début) :", "```", text[:300], "```", ""]
+        return "\n".join(out)
+    out.append("- Format : JSON")
+    if isinstance(data, dict):
+        out.append("- Clés et valeurs :")
+        out += [f"  - `{k}` = `{json.dumps(v, ensure_ascii=False)}` ({type(v).__name__})" for k, v in data.items()]
+    else:
+        out.append(f"- Racine de type {type(data).__name__} : `{text[:160]}`")
+    out.append("")
+    return "\n".join(out)
+
+
 def profile_file(path: Path, max_rows: int) -> str:
+    if path.suffix.lower() in JSON_SUFFIXES:
+        return profile_json(path)
     out = [f"## `{path.as_posix()}`", ""]
     size = path.stat().st_size
     with path.open("rb") as fh:
@@ -161,6 +191,13 @@ def profile_folder(folder: Path) -> str:
     versions = {k: v for k, v in stems.items() if len(v) > 1 and any(re.search(r"[_-]v\d+$", Path(x).stem) for x in v)}
     if versions:
         out.append(f"- **Plusieurs versions d'un même fichier** : {versions}")
+    # Paires .csv / .ctl : même nom de base, un fichier de données et son fichier de contrôle.
+    csvs = {p.stem for p in files if p.suffix.lower() == ".csv"}
+    ctls = {p.stem for p in files if p.suffix.lower() == ".ctl"}
+    if ctls:
+        out.append(f"- Paires `.csv` / `.ctl` : {len(csvs & ctls)} complète(s)")
+        out += [f"  - **`{s}.csv` sans compagnon `.ctl`**" for s in sorted(csvs - ctls)]
+        out += [f"  - **`{s}.ctl` sans compagnon `.csv`**" for s in sorted(ctls - csvs)]
     prefixes = Counter(re.split(r"[_\-\d]", p.stem)[0] for p in files)
     if len(prefixes) > 1:
         out.append(f"- **Familles de fichiers (fichiers compagnons ?)** : {dict(prefixes)}")
